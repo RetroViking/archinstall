@@ -189,7 +189,7 @@ sudo -u "$name" yay -Y --save --devel >/dev/null 2>&1
 ### INSTALL PROGRAMS ###
 
 echo "Installing pacman packages..."
-pacman -S --needed --noconfirm - <<\PACMAN_PKGS >/dev/null 2>&1
+pacman -S --needed --noconfirm - <<\PACMAN_PKGS >/dev/null || exit 1
 arandr
 aria2
 bc
@@ -198,7 +198,6 @@ bluez
 bluez-utils
 brightnessctl
 deno
-dma
 dosfstools
 dunst
 ed
@@ -267,7 +266,7 @@ PACMAN_PKGS
 
 echo "Installing yay packages..."
 sudo -u "$name" yay -S --needed --noconfirm >/dev/null 2>&1 \
-	gallery-dl htop-vim simple-mtpfs \
+	dma gallery-dl htop-vim simple-mtpfs \
 	task-spooler zsh-fast-syntax-highlighting-git
 
 ### DOTFILES ###
@@ -284,13 +283,11 @@ for prog in dmenu dwm st; do
 	(cd "$repodir/$prog" && make install >/dev/null 2>&1)
 done
 
-if [ ! -f "$config/nvim/autoload/plug.vim" ]; then
-	echo "Installing neovim plugins..."
-	mkdir -p "$config/nvim/autoload"
-	curl -Ls "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim" >"$config/nvim/autoload/plug.vim"
-	chown -R "$name:wheel" "$config/nvim"
-	sudo -u "$name" nvim -c "PlugInstall|q|q"
-fi
+echo "Installing neovim plugins..."
+mkdir -p "$config/nvim/autoload"
+curl -fLs "https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim" >"$config/nvim/autoload/plug.vim"
+chown -R "$name:wheel" "$config/nvim"
+sudo -u "$name" nvim -c "PlugInstall|q|q"
 
 ### SYSTEM TWEAKS ###
 
@@ -363,14 +360,14 @@ browserdir=$config/mozilla/firefox
 profilesini=$browserdir/profiles.ini
 
 sudo -u "$name" firefox --headless >/dev/null 2>&1 &
-until [ -f "$profilesini" ]; do
+until [ -f "$profilesini" ] || ! kill -0 $! 2>/dev/null; do # or Firefox quit
 	sleep 1
 done
 profile=`sed -n "/Default=.*\.default-release/ s/.*=//p" "$profilesini"`
 pdir=$browserdir/$profile
 
 t=/tmp/f$$
-curl -sL -o "$t" "https://raw.githubusercontent.com/yokoffing/Betterfox/refs/heads/main/user.js"
+curl -fsL -o "$t" "https://raw.githubusercontent.com/yokoffing/Betterfox/refs/heads/main/user.js"
 cat "$config/firefox/custom.js" "$t" >"$config/firefox/user.js"
 sudo -u "$name" ln -sf "$config/firefox/user.js" "$pdir/user.js"
 rm -f "$t"
@@ -384,7 +381,7 @@ sed -i 's/^#*AutoEnable=.*/AutoEnable=false/' /etc/bluetooth/main.conf
 
 systemctl --global enable pipewire
 
-awk '{if ($3 == "ext4") print $1" "$2"\t"$3"\t"$4",commit=60 "$5"\t"$6; else print}' /etc/fstab >/etc/fstab.new
+awk '{if ($3 == "ext4" && $4 !~ /commit=/) print $1" "$2"\t"$3"\t"$4",commit=60 "$5"\t"$6; else print}' /etc/fstab >/etc/fstab.new
 mv /etc/fstab.new /etc/fstab
 
 echo "%wheel ALL=(ALL:ALL) ALL" >/etc/sudoers.d/00-wheel-can-sudo

@@ -3,10 +3,9 @@
 One script that installs Arch Linux with my setup: these dotfiles, the dwm, st
 and dmenu in `local/src/`, and the programs they use.
 
-Based on the [voidrice](https://github.com/LukeSmithxyz/voidrice) dotfiles and
-the [LARBS](https://github.com/LukeSmithxyz/LARBS) install script by Luke Smith
-([LukeSmithxyz](https://github.com/LukeSmithxyz)), and like them licensed under
-the [GPLv3](LICENSE).
+Inspired by [LARBS](https://github.com/LukeSmithxyz/LARBS) and the system it
+sets up, by Luke Smith ([LukeSmithxyz](https://github.com/LukeSmithxyz)).
+Licensed under the [GPLv3](LICENSE).
 
 - Very useful scripts are in `~/local/bin/`
 - Settings for:
@@ -55,7 +54,7 @@ disk** you install it on.
 1. **Download Arch.** Get the ISO from [archlinux.org/download](https://archlinux.org/download/), or:
 
    ```
-   curl -LO https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso
+   curl -fLO https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso
    ```
 
 2. **Flash it to a USB stick.** This erases the stick. Find its name with
@@ -87,7 +86,7 @@ disk** you install it on.
    `/dev/nvme0n1` or `/dev/sda`), then:
 
    ```
-   curl -Lo archinstall https://raw.githubusercontent.com/RetroViking/archinstall/master/archinstall
+   curl -fLo archinstall https://tinyurl.com/retroviking
    disk=/dev/nvme0n1 sh archinstall
    ```
 
