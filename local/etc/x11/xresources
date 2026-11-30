@@ -1,0 +1,10 @@
+!! Image viewer background
+Nsxiv.window.background: #000000
+Nsxiv.window.foreground: #FFFFFF
+
+!! Fix font rendering
+Xft.lcdfilter: lcddefault
+Xft.hintstyle: hintslight
+Xft.hinting: 1
+Xft.antialias: 1
+Xft.rgba: rgb

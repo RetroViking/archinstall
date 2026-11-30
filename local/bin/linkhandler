@@ -1,0 +1,20 @@
+#! /bin/sh
+
+url=${1:-`xclip -o`}
+
+case $url in
+	*youtube.com*|*youtu.be*|*.mkv|*.webm|*.mp4)
+		setsid -f mpv --terminal=no $url >/dev/null 2>&1 ;;
+	*.png|*.jpg|*.jpeg|*.gif|*.webp)
+		f=/tmp/`basename $url`
+		curl -sL -o $f $url && nsxiv -afq $f >/dev/null 2>&1 & ;;
+	*.pdf|*.cbz|*.cbr)
+		f=/tmp/`basename $url`
+		curl -sL -o $f $url && zathura --mode fullscreen $f >/dev/null 2>&1 & ;;
+	*.mp3|*.flac|*.opus|*.mp3?source*)
+		dl -c 'aria2c' $url >/dev/null 2>&1 ;;
+	magnet:\?*|*.torrent)
+		transadd $url >/dev/null 2>&1 & ;;
+	*)
+		setsid -f $BROWSER $url >/dev/null 2>& 1
+esac

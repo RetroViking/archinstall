@@ -1,0 +1,116 @@
+# archinstall
+
+One script that installs Arch Linux with my setup: these dotfiles, the dwm, st
+and dmenu in `local/src/`, and the programs they use.
+
+Based on the [voidrice](https://github.com/LukeSmithxyz/voidrice) dotfiles and
+the [LARBS](https://github.com/LukeSmithxyz/LARBS) install script by Luke Smith
+([LukeSmithxyz](https://github.com/LukeSmithxyz)), and like them licensed under
+the [GPLv3](LICENSE).
+
+- Very useful scripts are in `~/local/bin/`
+- Settings for:
+	- vim/nvim (text editor)
+	- zsh (shell)
+	- lf (file manager)
+	- mpd/ncmpcpp (music)
+	- nsxiv (image/gif viewer)
+	- mpv (video player)
+	- other stuff like xdg default programs, inputrc and more, etc.
+- I try to minimize what's directly in `~`, so everything lives in `~/local/`:
+	- `/etc/security/pam_env.conf` (written by `archinstall`) sets the XDG
+	  directories for every login: configs in `~/local/etc/`, data in
+	  `~/local/share/`, cache and state in `~/local/var/`, and `ZDOTDIR` to
+	  `~/local/etc/zsh/`.
+	- `~/local/etc/zsh/.zprofile` sets variables that move other programs'
+	  files there too.
+- Bookmarks in text files used by various scripts (like `~/local/bin/shortcuts`)
+	- File bookmarks in `~/local/etc/shell/bm-files`
+	- Directory bookmarks in `~/local/etc/shell/bm-dirs`
+
+## Usage
+
+The suckless programs live in `local/src/`, each with its own README:
+[dwm](local/src/dwm) (window manager), [st](local/src/st) (terminal) and
+[dmenu](local/src/dmenu) (menu). Install one with `sudo make install` in its
+directory. The status bar is `local/bin/status`.
+
+Each is a [git subtree](https://git.kernel.org/pub/scm/git/git.git/tree/contrib/subtree/git-subtree.adoc)
+of the upstream repository, with my patches committed on top. To update one to
+upstream's latest (dwm shown; clean working tree needed):
+
+```
+git subtree pull --prefix=local/src/dwm https://git.suckless.org/dwm master --squash
+```
+
+Git merges upstream's changes into the patched code; fix any conflicts, then
+rebuild and test. A conflict on a deleted file like `config.def.h` means upstream
+changed it: port what matters into `config.h`, then `git rm` the file.
+
+## Install these dotfiles and all dependencies
+
+This installs Arch Linux from scratch on a UEFI machine and **wipes the whole
+disk** you install it on.
+
+1. **Download Arch.** Get the ISO from [archlinux.org/download](https://archlinux.org/download/), or:
+
+   ```
+   curl -LO https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso
+   ```
+
+2. **Flash it to a USB stick.** This erases the stick. Find its name with
+   `lsblk` (the whole device like `/dev/sdb`, not a partition like `/dev/sdb1`),
+   then:
+
+   ```
+   sudo dd if=archlinux-x86_64.iso of=/dev/sdb bs=4M conv=fsync oflag=direct status=progress
+   ```
+
+   On Windows or macOS, use [balenaEtcher](https://etcher.balena.io) instead.
+
+3. **Boot from it.** Plug it in, restart, and tap the boot menu key while the
+   machine powers on (often F12, F11, F8 or Esc, depending on the maker). Pick
+   the USB stick's UEFI entry, then the first entry in Arch's menu, and you land
+   in a root shell. If it won't boot, disable Secure Boot in the firmware
+   settings (often F2 or Del).
+
+4. **Connect to the internet.** Ethernet works by itself. For Wi-Fi (the ISO has
+   `iwctl`, not `nmcli`):
+
+   ```
+   iwctl --passphrase 'password' station wlan0 connect 'network name'
+   ```
+
+   If your Wi-Fi device isn't `wlan0`, `iwctl device list` shows its name.
+
+5. **Run the install script.** Find the disk to install on with `lsblk` (e.g.
+   `/dev/nvme0n1` or `/dev/sda`), then:
+
+   ```
+   curl -Lo archinstall https://raw.githubusercontent.com/RetroViking/archinstall/master/archinstall
+   disk=/dev/nvme0n1 sh archinstall
+   ```
+
+   Save it to a file like this instead of piping it into `sh`, because it reads
+   your answers from the keyboard and copies itself into the new system.
+
+   `disk` defaults to `/dev/sda`. You can override `hostname`, `timezone`,
+   `locale` and `swap_size_gib` the same way (defaults are near the top of the
+   script). The kernel options in the boot entry are for my machine
+   (`mitigations=off`, built-in display `eDP-1` disabled): edit them for yours.
+
+   It asks everything up front (disk confirmation, root password, username,
+   user password), then runs unattended. It installs the base system, creates
+   your user (home is `/usr/<name>`, not `/home`), and installs the packages
+   (Intel graphics drivers included), these dotfiles and the suckless programs.
+
+6. **Reboot into the new system.** Remove the USB stick, log in as your user
+   and run `startx`. The Wi-Fi network you joined in step 4 carries over. To
+   join another one, use NetworkManager, which remembers it for later boots:
+
+   ```
+   sudo nmcli device wifi connect 'network name' password 'password'
+   ```
+
+If the script stops after installing the base system, reboot, log in as root
+and run `sh /root/archinstall <username>` to redo the rest.
