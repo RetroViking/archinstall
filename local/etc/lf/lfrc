@@ -35,31 +35,16 @@ cmd open &{{
 cmd extract %{{
 	set -f
 	if test "`printf 'No\nYes\n' | dmenu -i -p 'Extract files?'`" = Yes; then
-		case $fx in
-		*.tar) tar xvf $fx;;
-		*.tar.bz|*.tar.bz2|*.tbz|*.tbz2) tar xjvf $fx;;
-		*.tar.gz|*.tgz) tar xzvf $fx;;
-		*.tar.xz|*.txz) tar xJvf $fx;;
-		*.zip) unzip $fx;;
-		*.rar) unrar x $fx;;
-		*.7z) 7z x $fx;;
-		esac
+		for f in $fx; do bsdtar -xvf "$f"; done
 		clear
 	fi
 }}
 
-cmd moveto %{{
+cmd sendto %{{
 	set -f
-	dest=`sed 's/\s*#.*// ; /^$/d ; s/^\S*\s*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p Move | sed 's|~|$HOME|'`
+	dest=`sed 's/\s*#.*// ; /^$/d ; s/^\S*\s*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p $1`
 	test -z "$dest" && exit; dest=`eval echo \"$dest\"`; test ! -d "$dest" && notify-send "$dest is not a directory" && exit
-	safe mv $fx "$dest" && notify-send Done "File(s) moved to $dest"
-}}
-
-cmd copyto %{{
-	set -f
-	dest=`sed 's/\s*#.*// ; /^$/d ; s/^\S*\s*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p Copy | sed 's|~|$HOME|'`
-	test -z "$dest" && exit; dest=`eval echo \"$dest\"`; test ! -d "$dest" && notify-send "$dest is not a directory" && exit
-	safe cp $fx "$dest" && notify-send Done "File(s) copied to $dest"
+	safe $2 $fx "$dest" && notify-send Done "File(s) $3 to $dest"
 }}
 
 cmd zip ${{
@@ -102,8 +87,8 @@ map g top
 map D delete
 map E extract
 map Z zip
-map C copyto
-map M moveto
+map C sendto Copy cp copied
+map M sendto Move mv moved
 map <c-s> set hidden!
 map ` !true
 map x $$f

@@ -43,7 +43,6 @@ http://*|https://*)
 		v)	id=`tsp yt-dlp \
 				${playlist:---no-playlist} \
 				--progress --print after_move:title \
-				-i \
 				-o "${oarg:-$XDG_VIDEOS_DIR/W}/%(title)s-\`date +%s\`.%(ext)s" \
 				"$url"`;;
 		a)	id=`tsp yt-dlp \

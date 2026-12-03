@@ -45,7 +45,6 @@ static const Rule rules[] = {
 	{ TERMCLASS,  NULL,        NULL,           0,         0,          1,          0,         -1 },
 	{ NULL,       NULL,        "Event Tester", 0,         0,          0,          1,         -1 }, /* xev */
 	{ TERMCLASS,  "floatterm", NULL,           0,         1,          1,          0,         -1 },
-	{ TERMCLASS,  "bg",        NULL,           1 << 7,    0,          1,          0,         -1 },
 	{ TERMCLASS,  "spterm",    NULL,           SPTAG(0),  1,          1,          0,         -1 },
 	{ TERMCLASS,  "spcalc",    NULL,           SPTAG(1),  1,          1,          0,         -1 },
 };
@@ -86,7 +85,7 @@ static const Key keys[] = {
 	/* modifier                     key                       function        argument */
 	STACKKEYS(MODKEY,                                         focus)
 	STACKKEYS(MODKEY|ShiftMask,                               push)
-	{ MODKEY,                       XK_grave,                 spawn,          SHCMD("c=$(cut -d ';' -f1 $XDG_DATA_HOME/chars/* | dmenu -i -l 30); [ \"$c\" ] && printf %s ${c%% *} | xclip -sel c && xdotool key Shift+Insert") },
+	{ MODKEY,                       XK_grave,                 spawn,          RUN("menu", "emoji") },
 	TAGKEYS(                        XK_1,                                     0)
 	TAGKEYS(                        XK_2,                                     1)
 	TAGKEYS(                        XK_3,                                     2)
@@ -108,11 +107,11 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
 	{ MODKEY,                       XK_c,                     spawn,          RUN(TERMINAL, "-n", "floatterm", "-g", "60x20", "-e", "bluetui") },
 	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
-	{ Mod1Mask,                     XK_space,                 spawn,          SHCMD("if [ -e $HOME/local/bin/sybil-add ]; then st -n floatterm -g 60x1 -e sh -c 'read -r input; [ \"$input\" ] && setsid -f sybil-add \"$input\"'; else notify-send 'Script is missing'; fi") },
+	{ Mod1Mask,                     XK_space,                 spawn,          RUN("menu", "sybil") },
 	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv --terminal=no $(xclip -o)") },
 	{ MODKEY,                       XK_BackSpace,             spawn,          RUN("dl", "-d") },
 	{ MODKEY,                       XK_o,                     spawn,          RUN("watchlater") },
-	{ MODKEY,                       XK_u,                     spawn,          SHCMD("if setxkbmap -query | grep -q ro; then setxkbmap us; else setxkbmap ro std; fi") },
+	{ MODKEY,                       XK_u,                     spawn,          RUN("ch", "kb") },
 	{ MODKEY,                       XK_e,                     spawn,          RUN(BROWSER, "http://localhost:9091") },
 	{ MODKEY,                       XK_q,                     killclient,     {0} },
 	{ MODKEY,                       XK_x,                     spawn,          RUN("dl", "-i") },
@@ -120,7 +119,6 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_w,                     spawn,          RUN(TERMINAL, "-e", "sudo", "nmtui") },
 	{ MODKEY,                       XK_r,                     spawn,          RUN(TERMINAL, "-e", "lfub") },
 	{ MODKEY|ShiftMask,             XK_r,                     spawn,          RUN(TERMINAL, "-e", "htop") },
-	{ MODKEY|ShiftMask,             XK_o,                     incnmaster,     {.i = -1 } },
 	{ MODKEY,                       XK_p,                     spawn,          RUN("mpc", "toggle") },
 	{ MODKEY|ShiftMask,             XK_p,                     spawn,          RUN("mpc", "pause") },
 	{ MODKEY,                       XK_bracketleft,           spawn,          RUN("mpc", "seek", "-10") },
@@ -138,6 +136,8 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_f,                     setlayout,      {0} }, /* toggle tile/floating */
 	{ MODKEY,                       XK_h,                     setmfact,       {.f = -0.05} },
 	{ MODKEY,                       XK_l,                     setmfact,       {.f = +0.05} },
+	{ MODKEY|ShiftMask,             XK_h,                     incnmaster,     {.i = -1 } },
+	{ MODKEY|ShiftMask,             XK_l,                     incnmaster,     {.i = +1 } },
 	{ MODKEY,                       XK_apostrophe,            togglescratch,  {.ui = 1} },
 	{ MODKEY|ShiftMask,             XK_apostrophe,            togglesmartgaps, {0} },
 	{ MODKEY,                       XK_Return,                spawn,          RUN(TERMINAL) },
@@ -146,8 +146,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_g,                     incrgaps,       {.i = +3 } },
 	{ MODKEY|ShiftMask,             XK_g,                     incrgaps,       {.i = -3 } },
 	{ MODKEY,                       XK_b,                     togglebar,      {0} },
-	{ MODKEY|ShiftMask,             XK_BackSpace,             spawn,          SHCMD("s=$(ps -a -u $USER | dmenu -l 15 -i -p 'Select process to kill' | awk '{print $1}'); [ $s ] && kill -9 $s") },
-	{ MODKEY,                       XK_t,                     spawn,          SHCMD("t=$(tsp | dmenu -l 15 -i -p 'Task Spooler' | awk '{print $1}'); [ $t ] && tsp -k $t && pkill -10 status") },
+	{ MODKEY|ShiftMask,             XK_BackSpace,             spawn,          RUN("menu", "kill") },
+	{ MODKEY,                       XK_t,                     spawn,          RUN("menu", "tsp") },
 	{ MODKEY,                       XK_n,                     spawn,          RUN(TERMINAL, "-e", "nvim", "-c", "VimwikiIndex") },
 	{ MODKEY|ShiftMask,             XK_n,                     spawn,          RUN(TERMINAL, "-e", "podboat") },
 	{ MODKEY,                       XK_slash,                 spawn,          RUN(TERMINAL, "-e", "newsboat") },
@@ -161,15 +161,14 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Right,                 focusmon,       {.i = +1 } },
 	{ MODKEY|ShiftMask,             XK_Right,                 tagmon,         {.i = +1 } },
 
-	{ MODKEY,                       XK_Insert,                spawn,          SHCMD("xdotool type $(grep -v '^#' ~/local/share/larbs/snippets | dmenu -i -l 50 | cut -d' ' -f1)") },
 
-	{ MODKEY|ShiftMask,             XK_e,                     spawn,          SHCMD("pidof transmission-daemon >/dev/null && set 'killall transmission-daemon' disabled off || set transmission-daemon enabled on; [ \"$(printf 'No\\nYes' | dmenu -i -p \"Turn $3 Transmission?\")\" = Yes ] && eval $1 && sleep 1 && pkill -12 status && notify-send -i $PIX/transmission.svg \"Transmission $2\"") },
-	{ MODKEY|ShiftMask,             XK_q,                     spawn,          SHCMD("[ \"$(printf 'Yes\\nNo' | dmenu -i -p 'Shutdown?')\" = Yes ] && shutdown -h now") },
-	{ MODKEY|ShiftMask,             XK_x,                     spawn,          SHCMD("systemctl is-active --quiet emby-server && set stop disabled off || set start enabled on; [ \"$(printf 'No\\nYes' | dmenu -i -p \"Turn $3 Emby?\")\" = Yes ] && sudo systemctl $1 emby-server && notify-send -i $PIX/emby.svg \"Emby $2\"") },
+	{ MODKEY|ShiftMask,             XK_e,                     spawn,          RUN("menu", "transmission") },
+	{ MODKEY|ShiftMask,             XK_q,                     spawn,          RUN("menu", "shutdown") },
+	{ MODKEY|ShiftMask,             XK_x,                     spawn,          RUN("menu", "emby") },
 	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("mounter") },
 	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mounter", "unmount") },
-	{ MODKEY|ShiftMask,             XK_c,                     spawn,          SHCMD("[ \"$(cat /sys/class/bluetooth/hci0/rfkill*/state)\" -eq 1 ] && set block disabled off || set unblock enabled on; [ \"$(printf 'No\\nYes' | dmenu -i -p \"Turn $3 Bluetooth?\")\" = Yes ] && rfkill $1 bluetooth && notify-send -i $PIX/bluetooth-$3.svg \"Bluetooth $2\" && pkill -34 status") },
-	{ MODKEY|ShiftMask,             XK_i,                     spawn,          SHCMD("[ \"$(cat /sys/class/net/w*/operstate)\" = up ] && set off disabled || set on enabled; [ \"$(printf 'No\\nYes' | dmenu -i -p \"Turn $1 wi-fi?\")\" = Yes ] && nmcli r wifi $1 && sleep 1 && notify-send -i $PIX/wifi-$1.svg \"wifi $2\" && pkill -35 status") },
+	{ MODKEY|ShiftMask,             XK_c,                     spawn,          RUN("menu", "bt") },
+	{ MODKEY|ShiftMask,             XK_i,                     spawn,          RUN("menu", "wifi") },
 	{ MODKEY,                       XK_F5,                    spawn,          RUN("pkill", "-HUP", "-x", "dwm") }, /* restart */
 	{ MODKEY,                       XK_space,                 zoom,           {0} },
 	{ MODKEY|ShiftMask,             XK_space,                 togglefloating, {0} },
@@ -190,7 +189,6 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_Calculator,        spawn,          RUN(TERMINAL, "-e", "bc", "-l") },
 	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },
 	{ 0,                            XF86XK_DOS,               spawn,          RUN(TERMINAL) },
-	{ 0,                            XF86XK_ScreenSaver,       spawn,          SHCMD("slock & xset dpms force off; mpc pause") },
 	{ 0,                            XF86XK_TaskPane,          spawn,          RUN(TERMINAL, "-e", "htop") },
 	{ 0,                            XF86XK_MyComputer,        spawn,          RUN(TERMINAL, "-e", "lfub", "/") },
 	{ 0,                            XF86XK_Launch1,           spawn,          RUN("xset", "dpms", "force", "off") },

@@ -1,0 +1,52 @@
+#! /bin/sh
+: one menu per argument, so that each gets its own key in dwm
+
+case $1 in
+emoji)	c=`cut -d ';' -f1 $XDG_DATA_HOME/chars/* | dmenu -i -l 30`
+	test "$c" && printf %s ${c%% *} | xclip -sel c && xdotool key Shift+Insert
+	exit ;;
+kill)	p=`ps -a -u $USER | dmenu -l 15 -i -p 'Select process to kill' | awk '{print $1}'`
+	test $p && kill -9 $p
+	exit ;;
+tsp)	t=`tsp | dmenu -l 15 -i -p 'Task Spooler' | awk '{print $1}'`
+	test $t && tsp -k $t && pkill -10 status
+	exit ;;
+shutdown)
+	test "`printf 'Yes\nNo' | dmenu -i -p 'Shutdown?'`" = Yes && shutdown -h now
+	exit ;;
+sybil)	if test -e $DOTS/bin/sybil-add
+	then	st -n floatterm -g 60x1 -e sh -c 'read -r i; test "$i" && setsid -f sybil-add "$i"'
+	else	notify-send 'Script is missing'
+	fi
+	exit
+esac
+
+case $1 in
+bt)	n=Bluetooth s=34
+	if test "`cat /sys/class/bluetooth/hci0/rfkill*/state`" -eq 1
+	then	set off disabled 'rfkill block bluetooth'
+	else	set on enabled 'rfkill unblock bluetooth'
+	fi
+	i=bluetooth-$1 ;;
+wifi)	n=Wi-Fi s=35
+	if test "`cat /sys/class/net/w*/operstate`" = up
+	then	set off disabled 'nmcli r wifi off'
+	else	set on enabled 'nmcli r wifi on'
+	fi
+	i=wifi-$1 ;;
+transmission)
+	n=Transmission s=12 i=transmission
+	if pidof transmission-daemon >/dev/null
+	then	set off disabled 'killall transmission-daemon'
+	else	set on enabled transmission-daemon
+	fi ;;
+emby)	n=Emby s= i=emby
+	if systemctl is-active --quiet emby-server
+	then	set off disabled 'sudo systemctl stop emby-server'
+	else	set on enabled 'sudo systemctl start emby-server'
+	fi ;;
+*)	exit 1
+esac
+test "`printf 'No\nYes' | dmenu -i -p "Turn $1 $n?"`" = Yes && $3 &&
+notify-send -i $PIX/$i.svg "$n $2" &&
+test $s && sleep 1 && pkill -$s status

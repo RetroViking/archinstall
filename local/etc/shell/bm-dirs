@@ -6,13 +6,13 @@ cf  $XDG_CONFIG_HOME
 D   $XDG_DOWNLOAD_DIR
 d   $XDG_DOCUMENTS_DIR
 dt  $XDG_DATA_HOME
-rr  ${DOTS:-$HOME/local}/src
+rr  $DOTS/src
 h   $HOME
 mn  /mnt
 tv  /srv/media/tv
 flm /srv/media/movies
 pp  $XDG_PICTURES_DIR
-sc  ${DOTS:-$HOME/local}/bin
-src ${DOTS:-$HOME/local}/src
+sc  $DOTS/bin
+src $DOTS/src
 vv  $XDG_VIDEOS_DIR
 n   $NOTES_DIR

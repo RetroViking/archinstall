@@ -26,6 +26,8 @@ Licensed under the [GPLv3](LICENSE).
 - Bookmarks in text files used by various scripts (like `~/local/bin/shortcuts`)
 	- File bookmarks in `~/local/etc/shell/bm-files`
 	- Directory bookmarks in `~/local/etc/shell/bm-dirs`
+- System files (sysctl, udev rules, pacman hooks, keyd...) sit in `root/` at the
+  path they get under `/`, where `archinstall` copies them.
 
 ## Usage
 
@@ -98,14 +100,15 @@ disk** you install it on.
    script). The kernel options in the boot entry are for my machine
    (`mitigations=off`, built-in display `eDP-1` disabled): edit them for yours.
 
-   It asks everything up front (disk confirmation, root password, username,
-   user password), then runs unattended. It installs the base system, creates
+   It asks everything up front (disk confirmation, username, root and user
+   passwords), then runs unattended. It installs the base system, creates
    your user (home is `/usr/<name>`, not `/home`), and installs the packages
    (Intel graphics drivers included), these dotfiles and the suckless programs.
 
-6. **Reboot into the new system.** Remove the USB stick, log in as your user
-   and run `startx`. The Wi-Fi network you joined in step 4 carries over. To
-   join another one, use NetworkManager, which remembers it for later boots:
+6. **Reboot into the new system.** Remove the USB stick and log in as your user
+   on the first console: X starts by itself. The Wi-Fi network you joined in
+   step 4 carries over. To join another one, use NetworkManager, which
+   remembers it for later boots:
 
    ```
    sudo nmcli device wifi connect 'network name' password 'password'

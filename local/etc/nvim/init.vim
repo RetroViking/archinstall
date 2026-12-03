@@ -1,6 +1,6 @@
 let mapleader =","
 
-call plug#begin((empty($XDG_CONFIG_HOME) ? $HOME . '/local/etc' : $XDG_CONFIG_HOME) . '/nvim/plugged')
+call plug#begin(stdpath('config') . '/plugged')
 Plug 'junegunn/goyo.vim'
 Plug 'vimwiki/vimwiki'
 Plug 'vim-airline/vim-airline'
@@ -10,7 +10,6 @@ set title
 set clipboard+=unnamedplus
 set noshowmode
 set noruler
-set laststatus=0
 set noshowcmd
 colorscheme vim
 hi statusline cterm=NONE gui=NONE
@@ -18,7 +17,6 @@ hi tabline cterm=NONE gui=NONE
 hi winbar cterm=NONE gui=NONE
 
 " Some basics:
-	filetype plugin on
 	set number relativenumber
 " Disables automatic commenting on newline:
 	autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o

@@ -17,12 +17,14 @@ vol)	case $2 in
 	v=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
 	p=${v#* } p=${p%% *}
 	p=${p%.*}${p#*.} p=${p#0} p=${p#0}
-	[ $p -gt 100 ] && pactl set-sink-volume @DEFAULT_SINK@ 100% && p=100
+	test $p -gt 100 && pactl set-sink-volume @DEFAULT_SINK@ 100% && p=100
 	case $v in
 	*MUTED*) exec notify-send -a volume -u low -t 2000 -r 9993 -i $PIX/volume-mute.svg Volume Muted;;
 	*)	exec notify-send -a volume -u low -t 2000 -r 9993 -h int:value:$p -i $PIX/volume-on.svg Volume $p%
 	esac;;
 br)	b=$(brightnessctl -e4 set $2%$3 -m)
 	b=${b#*,*,*,}
-	exec notify-send -a backlight -u low -t 1000 -r 9994 -h int:value:${b%%%*} -i $PIX/brightness.svg Brightness ${b%%,*}
+	exec notify-send -a backlight -u low -t 1000 -r 9994 -h int:value:${b%%%*} -i $PIX/brightness.svg Brightness ${b%%,*} ;;
+kb)	setxkbmap -query | grep -q ro && exec setxkbmap us
+	exec setxkbmap ro std
 esac

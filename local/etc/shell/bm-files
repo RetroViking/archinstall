@@ -4,7 +4,6 @@
 bf	$XDG_CONFIG_HOME/shell/bm-files		# This file, a list of bookmarked files
 bd	$XDG_CONFIG_HOME/shell/bm-dirs		# A list of bookmarked directories similar to this file
 cfx	$XDG_CONFIG_HOME/x11/xresources		# Colors, themes and variables for X11
-cfd	${DOTS:-$HOME/local}/src/dwm/config.h
 
 
 # These do not update automatically, but on the next new instance of a program:
@@ -19,5 +18,6 @@ cfmb	$XDG_CONFIG_HOME/ncmpcpp/bindings	# ncmpcpp (music player) keybinds file
 cfmc	$XDG_CONFIG_HOME/ncmpcpp/config		# ncmpcpp (music player) config
 cfl	$XDG_CONFIG_HOME/lf/lfrc		# lf (file browser) config
 cfL	$XDG_CONFIG_HOME/lf/previewer		# lf's scope/preview file
-cfX	${DOTS:-$HOME/local}/bin/key-handler	# nsxiv (image viewer) key/script handler
+cfX	$XDG_CONFIG_HOME/nsxiv/exec/key-handler	# nsxiv (image viewer) key/script handler
+cfd	$DOTS/src/dwm/config.h		# dwm config, used after sudo make install
 tt	$NOTES_FILE

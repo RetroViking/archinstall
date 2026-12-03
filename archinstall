@@ -5,21 +5,9 @@
 # fails, reboot, log in as root and run: sh /root/archinstall <username>
 # The second part is forked from Luke Smith's LARBS under the GNU GPLv3.
 
-trap 'stty echo; rm -f /etc/sudoers.d/temp-nopasswd; exit' 0 1 2 3 15
+trap 'stty echo; exit' 0 1 2 3 15
 
 dotfilesrepo=https://github.com/RetroViking/archinstall
-
-# Reads a password for $1 into $pass.
-askpass() {
-	stty -echo
-	until
-		echo "Password for $1:"; read -r pass; echo
-		echo "Retype password:"; read -r pass2; echo
-		[ "$pass" ] && [ "$pass" = "$pass2" ]
-	do echo "Passwords must match and can't be empty, try again."
-	done
-	stty echo
-}
 
 ### BASE SYSTEM (on the Arch ISO) ###
 
@@ -48,15 +36,26 @@ if [ "$confirm" != "$disk" ]; then
 	exit 1
 fi
 
-askpass root
-rootpass=$pass
 echo "Username for the new account:"
 read -r name
 while ! echo "$name" | grep -q "^[a-z_][a-z0-9_-]*$"; do
 	echo "Invalid username, use lowercase letters/digits/-/_, starting with a letter or _:"
 	read -r name
 done
-askpass "$name"
+stty -echo
+for u in root $name; do
+	until
+		echo "Password for $u:"; read -r p; echo
+		echo "Retype password:"; read -r p2; echo
+		test "$p" && test "$p" = "$p2"
+	do echo "Passwords must match and can't be empty, try again."
+	done
+	case $u in
+	root)	rootpass=$p ;;
+	*)	pass=$p
+	esac
+done
+stty echo
 
 ### EVERYTHING BELOW IS UNATTENDED ###
 
@@ -71,7 +70,7 @@ echo "Formatting..."
 mkfs.fat -F32 "$espart"
 mkfs.ext4 -F "$rootpart"
 
-mount "$rootpart" /mnt
+mount -o commit=60 "$rootpart" /mnt
 mkdir -p /mnt/boot
 mount "$espart" /mnt/boot
 
@@ -128,8 +127,7 @@ mkswap /swapfile
 echo "/swapfile none swap defaults 0 0" >>/etc/fstab
 
 bootctl install
-echo "default arch.conf
-timeout 0" >/boot/loader/loader.conf
+echo "default arch.conf" >/boot/loader/loader.conf
 echo "title    Arch Linux
 linux    /vmlinuz-linux
 initrd   /initramfs-linux.img
@@ -148,48 +146,41 @@ fi
 ### USER, PROGRAMS AND DOTFILES (inside the new system) ###
 
 name=$1
-test "$pass" || askpass "$name"
 
 echo "Adding user $name..."
 useradd -D -b /usr
-home=/usr/$name
 useradd -m -g wheel -s /bin/zsh "$name" >/dev/null 2>&1
-DOTS=$home/local
+DOTS=/usr/$name/local
 repodir=$DOTS/src
 config=$DOTS/etc
 mkdir -p "$repodir"
 chown -R "$name":wheel "$DOTS"
-echo "$name:$pass" | chpasswd
+test "$pass" && echo "$name:$pass" | chpasswd || passwd "$name"
 unset pass
 
-# Passwordless sudo for the rest of the install (AUR builds need this).
-echo "%wheel ALL=(ALL) NOPASSWD: ALL
-Defaults:%wheel,root runcwd=*" >/etc/sudoers.d/temp-nopasswd
+: passwordless sudo, which the AUR builds below also need
+echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL
+Defaults editor=/usr/bin/nvim' >/etc/sudoers.d/wheel
 
 grep -q "ILoveCandy" /etc/pacman.conf || sed -i "/#VerbosePkgLists/a ILoveCandy" /etc/pacman.conf
 sed -Ei "s/^#(ParallelDownloads).*/\1 = 5/;/^#Color$/s/#//" /etc/pacman.conf
-sed -i "s/-j2/-j`nproc`/;/^#MAKEFLAGS/s/^#//" /etc/makepkg.conf
+sed -i "s/-j2/-j`nproc`/;/^#MAKEFLAGS/s/^#//;/^OPTIONS=/s/ debug/ !debug/" /etc/makepkg.conf
 
-# yay and the -git xorg packages aren't in the repos/AUR-helper yet, build by hand.
-for pkg in yay xorg-server-git xf86-input-libinput-git; do
+: built by hand as yay is not there yet. The libinput driver
+: builds against xorg-server-git, so keep the order
+for pkg in yay-bin xorg-server-git xf86-input-libinput-git; do
 	pacman -Qq "$pkg" >/dev/null 2>&1 && continue
 	echo "Building $pkg from the AUR..."
-	sudo -u "$name" git -C "$repodir" clone --depth 1 --no-tags -q \
-		"https://aur.archlinux.org/$pkg.git" "$repodir/$pkg" 2>/dev/null ||
-		sudo -u "$name" git -C "$repodir/$pkg" pull --force origin master
+	sudo -u "$name" git clone --depth 1 -q "https://aur.archlinux.org/$pkg.git" "$repodir/$pkg" 2>/dev/null
 	(cd "$repodir/$pkg" && sudo -u "$name" makepkg --noconfirm -si >/dev/null 2>&1)
 done
-if ! pacman -Qq yay >/dev/null 2>&1; then
-	echo "Failed to install yay." 1>&2
-	exit 1
-fi
-
-sudo -u "$name" yay -Y --save --devel >/dev/null 2>&1
+pacman -Qq yay-bin >/dev/null 2>&1 || { echo "Failed to install yay." 1>&2; exit 1; }
 
 ### INSTALL PROGRAMS ###
 
 echo "Installing pacman packages..."
 pacman -S --needed --noconfirm - <<\PACMAN_PKGS >/dev/null || exit 1
+7zip
 arandr
 aria2
 bc
@@ -210,6 +201,7 @@ fzf
 gnome-keyring
 gnome-themes-extra
 hdparm
+imagemagick
 intel-compute-runtime
 intel-media-driver
 intel-ucode
@@ -280,7 +272,7 @@ sudo -u "$name" cp -rfT "$dir/local" "$DOTS"
 # The suckless programs come with the dotfiles, in $repodir.
 echo "Installing suckless programs..."
 for prog in dmenu dwm st; do
-	(cd "$repodir/$prog" && make install >/dev/null 2>&1)
+	make -C "$repodir/$prog" install >/dev/null 2>&1
 done
 
 echo "Installing neovim plugins..."
@@ -293,13 +285,9 @@ sudo -u "$name" nvim -c "PlugInstall|q|q"
 
 echo "kernel.core_pattern=|/bin/false" >/etc/sysctl.d/50-coredump.conf
 
-echo 'ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sda", RUN+="/usr/bin/hdparm -B 254 -S 0 /dev/sda"' >/etc/udev/rules.d/69-hdparm.rules
-
 sed -i 's/^#Storage=auto$/Storage=none/' /etc/systemd/journald.conf
 
-sed -i '/export FREETYPE_PROPERTIES="truetype:interpreter-version=40"/s/^#//' /etc/profile.d/freetype2.sh
-
-test ! -f /etc/X11/xorg.conf.d/40-libinput.conf && echo 'Section "InputClass"
+echo 'Section "InputClass"
         Identifier "libinput touchpad catchall"
         MatchIsTouchpad "on"
         MatchDevicePath "/dev/input/event*"
@@ -310,85 +298,43 @@ EndSection' >/etc/X11/xorg.conf.d/40-libinput.conf
 echo "e  $DOTS/var/cache/lf/ - - - 7d
 e  $DOTS/var/cache/ueberzugpp/ - - - 7d" >/etc/tmpfiles.d/cleanup-previews.conf
 
-sudo -u "$name" mkdir -p "$DOTS/var/cache/zsh" "$config/mpd/playlists"
+sudo -u "$name" mkdir -p "$DOTS/var/cache/zsh" "$DOTS/var/cache/mpd/playlists"
 
-ln -sfT dash /usr/bin/sh >/dev/null 2>&1
+ln -sfT dash /usr/bin/sh
 
-# Place some config files
-mkdir -p /etc/firefox/policies /etc/pacman.d/hooks
-mv "$DOTS/share/temp/cleanup-packages" /usr/local/lib/cleanup-packages
-chown root:root /usr/local/lib/cleanup-packages
-chmod 755 /usr/local/lib/cleanup-packages
-mv "$DOTS/bin/tordone" /usr/local/bin/tordone
+cp -r "$dir/root/." /
 chown "$name":wheel /usr/local/bin/tordone
-sed "s/NAME/$name/g" "$DOTS/share/temp/keyd_config" >/etc/keyd/default.conf
-mv "$DOTS/share/temp/60-ioschedulers.rules" /etc/udev/rules.d/60-ioschedulers.rules
-mv "$DOTS/share/temp/policies.json" /etc/firefox/policies/policies.json
-mv "$DOTS/share/temp/package_cleanup.hook" /etc/pacman.d/hooks/package_cleanup.hook
-mv "$DOTS/share/temp/relink_dash.hook" /etc/pacman.d/hooks/relink_dash.hook
-mv "$DOTS/share/temp/95-systemd-boot.hook" /etc/pacman.d/hooks/95-systemd-boot.hook
-mv "$DOTS/share/temp/99-sysctl.conf" /etc/sysctl.d/99-sysctl.conf
-mv "$DOTS/share/temp/blacklist.conf" /etc/modprobe.d/blacklist.conf
-mv "$DOTS/share/temp/jsh" /bin/jsh
-rm -rf "$DOTS/share/temp"
+sed -i "s/NAME/$name/g" /etc/keyd/default.conf
 systemctl enable keyd
 
 # Configure Emby
 media=/srv/media
-mkdir -p "$media/movies" "$media/tv" "$media/torrents"
-mkdir -p /etc/systemd/system/emby-server.service.d
-groupadd media 2>/dev/null
+groupadd -f media
 usermod -aG media "$name"
-chgrp -R media "$media"
-find "$media" -type f -exec chmod 664 {} +
-find "$media" -type d -exec chmod 775 {} +
-find "$media" -type d -exec chmod g+s {} +
+install -d -g media -m 2775 $media $media/movies $media/tv $media/torrents
+mkdir -p /etc/systemd/system/emby-server.service.d
 echo "[Service]
 SupplementaryGroups=media
 ReadWritePaths=$media
 UMask=0002" >/etc/systemd/system/emby-server.service.d/write-permissions.conf
 
 # Fix yt-dlp throttling
-cd "$config/mpv/scripts/ytrangefix" || exit 1
-sudo -u "$name" openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 3650 -passout pass:"third-wheel" -subj "/C=US/ST=private/L=province/O=city/CN=hostname.example.com" >/dev/null 2>&1
-cd /tmp || exit 1
+(cd "$config/mpv/scripts/ytrangefix" && sudo -u "$name" openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 3650 -passout pass:"third-wheel" -subj "/C=US/ST=private/L=province/O=city/CN=hostname.example.com" >/dev/null 2>&1)
 
 ### FIREFOX ###
 
 echo "Setting up Firefox..."
-browserdir=$config/mozilla/firefox
-profilesini=$browserdir/profiles.ini
-
 sudo -u "$name" firefox --headless >/dev/null 2>&1 &
-until [ -f "$profilesini" ] || ! kill -0 $! 2>/dev/null; do # or Firefox quit
+until [ -f "$config/mozilla/firefox/profiles.ini" ] || ! kill -0 $! 2>/dev/null; do # or Firefox quit
 	sleep 1
 done
-profile=`sed -n "/Default=.*\.default-release/ s/.*=//p" "$profilesini"`
-pdir=$browserdir/$profile
-
-t=/tmp/f$$
-curl -fsL -o "$t" "https://raw.githubusercontent.com/yokoffing/Betterfox/refs/heads/main/user.js"
-cat "$config/firefox/custom.js" "$t" >"$config/firefox/user.js"
-sudo -u "$name" ln -sf "$config/firefox/user.js" "$pdir/user.js"
-rm -f "$t"
+sudo -u "$name" env XDG_CONFIG_HOME="$config" "$DOTS/bin/bfup"
 kill $! # Not pkill: inside arch-chroot, /proc shows the ISO's PIDs.
 
 ### SERVICES / NETWORK ###
 
 systemctl enable bluetooth
-rfkill unblock bluetooth
 sed -i 's/^#*AutoEnable=.*/AutoEnable=false/' /etc/bluetooth/main.conf
-
-systemctl --global enable pipewire
-
-awk '{if ($3 == "ext4" && $4 !~ /commit=/) print $1" "$2"\t"$3"\t"$4",commit=60 "$5"\t"$6; else print}' /etc/fstab >/etc/fstab.new
-mv /etc/fstab.new /etc/fstab
-
-echo "%wheel ALL=(ALL:ALL) ALL" >/etc/sudoers.d/00-wheel-can-sudo
-echo "%wheel ALL=(ALL:ALL) NOPASSWD: ALL" >/etc/sudoers.d/01-cmds-without-password
-echo "Defaults editor=/usr/bin/nvim" >/etc/sudoers.d/02-visudo-editor
-
-echo "kernel.dmesg_restrict = 0" >/etc/sysctl.d/dmesg.conf
 
 mkdir -p /etc/systemd/timesyncd.conf.d
 echo "[Time]
@@ -400,4 +346,4 @@ systemctl enable systemd-timesyncd
 
 ### DONE ###
 
-echo "Done. Reboot, log in as $name, then run startx."
+echo "Done. Reboot and log in as $name: X starts by itself on tty1."

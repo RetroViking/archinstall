@@ -1,6 +1,6 @@
 #! /bin/sh
 
-f() for f in * .[!.]* ..?*; do [ -f "$f" -o -d "$f" ] && return; done
+f() for f in * .[!.]* ..?*; do test -f "$f" -o -d "$f" && return; done
 
 chdir "${1:-/srv/media/torrents}" || exit
 f || exit
@@ -9,12 +9,12 @@ export watch music
 watch=${WL?}
 music=${XDG_MUSIC_DIR?}
 
-for dir in $watch $music; do [ ! -d $dir ] && mkdir -p $dir; done
+for dir in $watch $music; do test ! -d $dir && mkdir -p $dir; done
 
 find . -type f \( -iname '*.mp4' -o -iname '*.mkv' \) -exec sh -c 'safe mv "$@" $watch' sh {} +
 
-find . ! -name . -prune -type d -exec sh -c 'for dir do [ -n "`find "$dir" -type f \( -iname "*.mp3" -o -iname "*.m4b" -o -iname "*.flac" -o -iname "*.m4a" -o -iname "*.opus" \) -print -quit`" ] && safe mv "$dir" $music; done' sh {} +
+find . ! -name . -prune -type d -exec sh -c 'for dir do test -n "`find "$dir" -type f \( -iname "*.mp3" -o -iname "*.m4b" -o -iname "*.flac" -o -iname "*.m4a" -o -iname "*.opus" \) -print -quit`" && safe mv "$dir" $music; done' sh {} +
 
-find . -depth ! -name . -prune -type d -exec sh -c 'for dir do [ -z "`find "$dir" -type f \( -iname "*.pdf" -o -iname "*.djvu" -o -iname "*.epub" -o -iname "*.mobi" -o -iname "*.zip" -o -iname "*.rar" \) -print -quit`" ] && rm -rf "$dir"; done' sh {} +
+find . -depth ! -name . -prune -type d -exec sh -c 'for dir do test -z "`find "$dir" -type f \( -iname "*.pdf" -o -iname "*.djvu" -o -iname "*.epub" -o -iname "*.mobi" -o -iname "*.zip" -o -iname "*.rar" \) -print -quit`" && rm -rf "$dir"; done' sh {} +
 
 if f; then notify-send leftovers; else notify-send sorted; fi

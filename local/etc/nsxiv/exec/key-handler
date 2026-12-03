@@ -22,12 +22,9 @@ g) tr '\n' '\0' | xargs -0 gimp & ;;
 l) rotate 270 ;;
 r) rotate  90 ;;
 f) rotate 180 ;;
-m)
-    dest=`sed 's/\s*#.*// ; /^$/d ; s/^\S*\s*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p "Move" | sed 's|~|$HOME|'`
+m|c)
+    test $1 = m && set Move mv moved || set Copy cp copied
+    dest=`sed 's/\s*#.*// ; /^$/d ; s/^\S*\s*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p $1`
     test -z "$dest" && exit; dest=`eval echo \"$dest\"`; test ! -d "$dest" && notify-send "$dest is not a directory" && exit
-    while read -r file; do safe mv "$file" "$dest"; done && notify-send Done "Image(s) moved to $dest" ;;
-c)
-    dest=`sed 's/\s*#.*// ; /^$/d ; s/^\S*\s*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p "Copy" | sed 's|~|$HOME|'`
-    test -z "$dest" && exit; dest=`eval echo \"$dest\"`; test ! -d "$dest" && notify-send "$dest is not a directory" && exit
-    while read -r file; do safe cp "$file" "$dest"; done && notify-send Done "Image(s) copied to $dest" ;;
+    while read -r file; do safe $2 "$file" "$dest"; done && notify-send Done "Image(s) $3 to $dest" ;;
 esac

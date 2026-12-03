@@ -1,8 +1,6 @@
 # Luke's config for the Zoomer Shell
 
-# Enable colors and change prompt:
-autoload -U colors && colors	# Load colors
-PS1="%B%{$fg[magenta]%}%~%{$reset_color%} %%%b "
+PS1='%B%F{magenta}%~%f%b %% '
 setopt autocd		# Automatically cd into typed directory.
 stty stop undef		# Disable ctrl-s to freeze terminal.
 setopt interactive_comments
@@ -14,15 +12,15 @@ HISTFILE="${XDG_CACHE_HOME}/zsh/history"
 setopt inc_append_history
 
 # Load aliases and shortcuts if existent.
-[[ -f ${XDG_CONFIG_HOME}/shell/shortcutrc ]]    && . ${XDG_CONFIG_HOME}/shell/shortcutrc
-[[ -f ${XDG_CONFIG_HOME}/shell/aliasrc ]]       && . ${XDG_CONFIG_HOME}/shell/aliasrc
-[[ -f ${XDG_CONFIG_HOME}/shell/zshnameddirrc ]] && . ${XDG_CONFIG_HOME}/shell/zshnameddirrc
+test -f $XDG_CONFIG_HOME/shell/shortcutrc && . $XDG_CONFIG_HOME/shell/shortcutrc
+test -f $XDG_CONFIG_HOME/shell/aliasrc && . $XDG_CONFIG_HOME/shell/aliasrc
+test -f $XDG_CONFIG_HOME/shell/zshnameddirrc && . $XDG_CONFIG_HOME/shell/zshnameddirrc
 
 # Basic auto/tab complete:
 autoload -U compinit
 zstyle ':completion:*' menu select
 zmodload zsh/complist
-compinit
+compinit -d $XDG_CACHE_HOME/zsh/zcompdump
 _comp_options+=(globdots)		# Include hidden files.
 
 # vi mode
@@ -45,12 +43,10 @@ function zle-keymap-select () {
 }
 zle -N zle-keymap-select
 zle-line-init() {
-    zle -K viins # initiate `vi insert` as keymap (can be removed if `bindkey -V` has been set elsewhere)
     echo -ne "\e[5 q"
 }
 zle -N zle-line-init
-echo -ne '\e[5 q' # Use beam shape cursor on startup.
-preexec() { echo -ne '\e[5 q' ;} # Use beam shape cursor for each new prompt.
+preexec() { echo -ne '\e[5 q' ;} # and for the programs run from the prompt
 
 # Use lf to switch directories and bind it to ctrl-o
 lfcd () {
