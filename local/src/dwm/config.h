@@ -176,9 +176,7 @@ static const Key keys[] = {
 
 	{ 0,                            XK_Print,                 spawn,          RUN("maimpick") },
 
-	{ 0,                            XF86XK_AudioMute,         spawn,          RUN("ch", "vol", "mute") },
-	{ 0,                            XF86XK_AudioRaiseVolume,  spawn,          RUN("ch", "vol", "3", "+") },
-	{ 0,                            XF86XK_AudioLowerVolume,  spawn,          RUN("ch", "vol", "3", "-") },
+	/* the volume keys are bound in keyd: /etc/keyd/default.conf */
 	{ 0,                            XF86XK_AudioPrev,         spawn,          RUN("mpc", "prev") },
 	{ 0,                            XF86XK_AudioNext,         spawn,          RUN("mpc", "next") },
 	{ 0,                            XF86XK_AudioPause,        spawn,          RUN("mpc", "pause") },

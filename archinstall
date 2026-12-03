@@ -321,7 +321,7 @@ chown root:root /usr/local/lib/cleanup-packages
 chmod 755 /usr/local/lib/cleanup-packages
 mv "$DOTS/bin/tordone" /usr/local/bin/tordone
 chown "$name":wheel /usr/local/bin/tordone
-mv "$DOTS/share/temp/keyd_config" /etc/keyd/default.conf
+sed "s/NAME/$name/g" "$DOTS/share/temp/keyd_config" >/etc/keyd/default.conf
 mv "$DOTS/share/temp/60-ioschedulers.rules" /etc/udev/rules.d/60-ioschedulers.rules
 mv "$DOTS/share/temp/policies.json" /etc/firefox/policies/policies.json
 mv "$DOTS/share/temp/package_cleanup.hook" /etc/pacman.d/hooks/package_cleanup.hook

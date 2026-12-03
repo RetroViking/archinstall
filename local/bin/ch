@@ -3,15 +3,24 @@
 case $1 in
 vol)	case $2 in
 	mute)	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle;;
-	*)	wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ $2%$3
+	# A held key calls this faster than it finishes. pactl, not wpctl: bursts
+	# of wpctl set-volume desync the sink from its route and freeze the volume.
+	# The lock keeps steps from overwriting each other.
+	*)	flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $3$2% || exit
 	esac
+	# Notify one at a time so they arrive in order; skip if another run is
+	# already waiting to, as that one will read a newer volume.
+	exec 8>"$XDG_RUNTIME_DIR/ch.wait" 9>"$XDG_RUNTIME_DIR/ch.show"
+	flock -n 8 || exit
+	flock 9
+	flock -u 8
 	v=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+	p=${v#* } p=${p%% *}
+	p=${p%.*}${p#*.} p=${p#0} p=${p#0}
+	[ $p -gt 100 ] && pactl set-sink-volume @DEFAULT_SINK@ 100% && p=100
 	case $v in
 	*MUTED*) exec notify-send -a volume -u low -t 2000 -r 9993 -i $PIX/volume-mute.svg Volume Muted;;
-	*)	v=${v#* }
-		v=${v%.*}${v#*.}
-		v=${v#0} v=${v#0}
-		exec notify-send -a volume -u low -t 2000 -r 9993 -h int:value:$v -i $PIX/volume-on.svg Volume $v%
+	*)	exec notify-send -a volume -u low -t 2000 -r 9993 -h int:value:$p -i $PIX/volume-on.svg Volume $p%
 	esac;;
 br)	b=$(brightnessctl -e4 set $2%$3 -m)
 	b=${b#*,*,*,}
