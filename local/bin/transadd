@@ -4,17 +4,24 @@ T=$XDG_DATA_HOME/trackers
 I=$PIX/transmission.svg
 D=https://nyaa.si
 S=https://example.com/search
+# GB:seeders tiers, best first: a search takes the best-seeded result
+# of up to 3 GB with 10+ seeders, else of up to 6 GB with 15+
+P='3:10 6:15'
 
-pidof -q transmission-daemon || {
+if pidof transmission-daemon >/dev/null; then
+	:
+else
 	transd
 	notify-send -i $I Transmission Starting...
 	sleep 2
-}
+fi
 
-find "$T" -mtime +0 -delete 2>/dev/null
+find "$T" -mtime +0 -exec rm {} \; 2>/dev/null
 
-test -s $T ||
-curl -sLZ https://cf.trackerslist.com/best.txt | awk 'NF && !seen[$0]++' >$T
+if test ! -s $T; then
+	curl -sLZ https://cf.trackerslist.com/best.txt \
+	| awk 'NF && !seen[$0]++' >$T
+fi
 
 for i do
 	case $i in
@@ -25,17 +32,16 @@ for i do
 
 		i=`
 		curl -sL "$D/?page=rss&q=${i}&c=0_0&f=0" \
-		| awk '
+		| awk -v P="$P" '
+		BEGIN{n=split(P,L,/[: ]/)}
 		/title/{gsub(/<[^>]*>|^[[:space:]]+/,"");t=$0}
 		/seeder/{gsub(/<[^>]*>/,"");s=$1}
 		/Hash/{gsub(/<[^>]*>/,"");h=$1}
 		/size/{gsub(/<[^>]*>/,"");g=$1;u=$2
 		g=u~/M/?g/1024:u~/T/?g*1024:g}
-		/\/item/{if(g<=3&&s>=10&&s>p){p=s;a=h;A=t}
-		if(g<=6&&s>=15&&s>q){q=s;b=h;B=t}}
-		END{if(a){x=a;n=A}else{x=b;n=B}
-		if(x){gsub(/ /,"%20",n)
-		print"magnet:?xt=urn:btih:"x"&dn="n}}
+		/\/item/{for(k=1;k<n;k+=2)if(g<=L[k]&&s>=L[k+1]&&s>p[k]){p[k]=s;a[k]=h;A[k]=t}}
+		END{for(k=1;k<n&&!a[k];k+=2);if(a[k]){gsub(/ /,"%20",A[k])
+		print"magnet:?xt=urn:btih:"a[k]"&dn="A[k]}}
 		'
 		`
 	esac

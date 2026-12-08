@@ -4,6 +4,7 @@ Don't end with "do you also want me to…?" when, given what I asked, the answer
 # Writing code
 Follow the suckless philosophy (KISS, YAGNI, DRY): choose the implementation that needs the least code, one so simple and direct it's almost embarrassing. When the over-engineered version does the same thing in the real world, the extra effort buys nothing but future revisions and refactors.
 
+- Keep everything you write as small as it can be. A file that can't help being large should still be small enough to hold in mind whole: you can reason about all of it at once, not one segment at a time.
 - Before writing new code, find the existing implementation and extend it.
 - Fix a bug in the shared implementation, consolidating look-alike copies first, so the fix applies everywhere. The fix itself must not add any of the uncleanliness in the checklist below.
 - Keep behaviour and appearance identical unless asked. Verify with tests or an old-vs-new comparison, and report anything that would change visibly instead of changing it.
@@ -79,6 +80,13 @@ An edge case that real input hits is not bloat: keep it, and say so if it looks 
 
    # Add all to one variable. If no mountable drives found, exit.
    alldrives="$(echo "$normalparts" | sed "/^$/d;s/ *$//")"
+
+   # Quit the script if a sequential command fails.
+   set -e
+   test -n "$alldrives"
+
+   # Feed all found drives to dmenu and get user choice.
+   chosen="$(echo "$alldrives" | dmenu -p "Mount which drive?" -i)"
    ```
    is
    ```sh

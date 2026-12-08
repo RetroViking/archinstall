@@ -7,6 +7,8 @@
 
 transmission-daemon || exit
 p=`pidof -s transmission-daemon`
+# status reads transmission only when signaled: tell it when the daemon exits, however it's stopped
+waitpid $p && pkill -12 status &
 u=http://127.0.0.1:9091/transmission/rpc
 rpc() { curl -sH "$h" -d "{\"method\":\"torrent-$1\",\"arguments\":$2}" $u; }
 while sleep 120 && kill -0 $p

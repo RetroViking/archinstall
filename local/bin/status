@@ -3,7 +3,7 @@ LC_ALL=C export LC_ALL
 T=/tmp/p$$
 trap 'rm -f $T; xsetroot -name ""; exit' 0 1 2 3 15
 
-: Those paths are portable to most setups
+: Paths
 B=`echo /sys/class/power_supply/BAT?*`
 BS=$B/status
 BC=$B/capacity
@@ -12,7 +12,7 @@ E=`echo /sys/class/net/e*/operstate`
 W=`echo /sys/class/net/w*/operstate`
 WF=`echo /sys/class/net/w*/flags`
 
-: Things to run only when called or signaled
+: Functions
 tsk()
 {
 	r=0 q=0
@@ -48,7 +48,7 @@ btt() { read bt <$BT; test $bt -eq 1 && bt=on || bt=off; } ; btt
 
 netchk() { ping -c 1 -W 3 1.1.1.1 > /dev/null 2>&1; echo $? >$T; }
 
-: Set your signals here
+: Signals
 trap tsk 10
 trap torr 12
 trap btt 34
@@ -57,6 +57,7 @@ trap : 35
 : Initial values
 td=`date '+%d %b (%a), %R'`
 netchk
+torr
 
 : The loop
 while :; do
@@ -70,7 +71,6 @@ while :; do
 			netchk &
 		elif test "$td" != "$otd"
 		then	netchk &
-			torr
 			for i in /sys/class/net/[tw][ug]*/operstate
 			do	if test -e $i
 				then	vpn='::  VPN on  '
