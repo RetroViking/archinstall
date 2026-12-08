@@ -3,22 +3,17 @@
 
 case $1 in
 emoji)	c=`cut -d ';' -f1 $XDG_DATA_HOME/chars/* | dmenu -i -l 30`
-	test "$c" && printf %s ${c%% *} | xclip -sel c && xdotool key Shift+Insert
-	exit ;;
+	test "$c" && printf %s ${c%% *} | xclip -sel c && xdotool key Shift+Insert ;;
 kill)	p=`ps -a -u $USER | dmenu -l 15 -i -p 'Select process to kill' | awk '{print $1}'`
-	test $p && kill -9 $p
-	exit ;;
+	test $p && kill -9 $p ;;
 tsp)	t=`tsp | dmenu -l 15 -i -p 'Task Spooler' | awk '{print $1}'`
-	test $t && tsp -k $t && pkill -10 status
-	exit ;;
+	test $t && tsp -k $t && pkill -10 status ;;
 shutdown)
-	test "`printf 'Yes\nNo' | dmenu -i -p 'Shutdown?'`" = Yes && shutdown -h now
-	exit ;;
+	test "`printf 'Yes\nNo' | dmenu -i -p 'Shutdown?'`" = Yes && shutdown -h now ;;
 sybil)	if test -e $DOTS/bin/sybil-add
 	then	st -n floatterm -g 60x1 -e sh -c 'read -r i; test "$i" && setsid -f sybil-add "$i"'
 	else	notify-send 'Script is missing'
 	fi
-	exit
 esac
 
 case $1 in
@@ -38,7 +33,7 @@ transmission)
 	n=Transmission s=12 i=transmission
 	if pidof transmission-daemon >/dev/null
 	then	set off disabled 'killall transmission-daemon'
-	else	set on enabled transmission-daemon
+	else	set on enabled transd
 	fi ;;
 emby)	n=Emby s= i=emby
 	if systemctl is-active --quiet emby-server
