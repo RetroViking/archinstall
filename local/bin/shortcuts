@@ -2,8 +2,8 @@
 
 c=${XDG_CONFIG_HOME?}
 exec 3>$c/shell/shortcutrc 4>$c/shell/zshnameddirrc 5>$c/lf/shortcutrc
-printf '# vim: filetype=sh\nalias ' >&3
-printf '# vim: filetype=sh\nexport ' >&4
+printf '# vim: set filetype=sh:\nalias ' >&3
+printf '# vim: set filetype=sh:\nexport ' >&4
 sed 's/#.*//; /^[ 	]*$/d' $c/shell/bm-dirs | while read -r k d
 do	eval d=\"$d\"
 	printf "%s='cd %s && ls -A' \\\\\n" $k "$d" >&3

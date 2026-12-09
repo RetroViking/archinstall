@@ -1,30 +1,45 @@
 #!/bin/dash
 
 case $1 in
-vol)	case $2 in
+
+vol)
+	case $2 in
 	mute)	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle;;
-	# A held key calls this faster than it finishes. pactl, not wpctl: bursts
-	# of wpctl set-volume desync the sink from its route and freeze the volume.
-	# The lock keeps steps from overwriting each other.
-	*)	flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $3$2% || exit
+
+	*)	# A held key runs this faster than it finishes: the lock keeps steps from overwriting each other.
+		# pactl, not wpctl: bursts of wpctl set-volume desync the sink from its route and freeze the volume.
+		# ch.vol holds the volume last shown, so a step up at 100% changes nothing.
+		# If it was lowered elsewhere since, the step is made below, once the volume is read.
+		read p 2>/dev/null <$XDG_RUNTIME_DIR/ch.vol
+		test $3$p = +100 && s=$2 || flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $3$2% || exit
 	esac
-	# Notify one at a time so they arrive in order; skip if another run is
-	# already waiting to, as that one will read a newer volume.
-	exec 8>"$XDG_RUNTIME_DIR/ch.wait" 9>"$XDG_RUNTIME_DIR/ch.show"
+
+	# Notify one at a time, in order. A run skips this if another is already waiting to, as that one reads a newer volume.
+	exec 8>$XDG_RUNTIME_DIR/ch.wait 9>$XDG_RUNTIME_DIR/ch.show
 	flock -n 8 || exit
 	flock 9
-	flock -u 8
-	v=$(wpctl get-volume @DEFAULT_AUDIO_SINK@)
+	exec 8>&-
+	v=`wpctl get-volume @DEFAULT_AUDIO_SINK@`
 	p=${v#* } p=${p%% *}
 	p=${p%.*}${p#*.} p=${p#0} p=${p#0}
+	test $s && test $p -lt 100 && flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ +$s% && p=$((p + s))
 	test $p -gt 100 && pactl set-sink-volume @DEFAULT_SINK@ 100% && p=100
+	echo $p >$XDG_RUNTIME_DIR/ch.vol
+
 	case $v in
-	*MUTED*) exec notify-send -a volume -u low -t 2000 -r 9993 -i $PIX/volume-mute.svg Volume Muted;;
-	*)	exec notify-send -a volume -u low -t 2000 -r 9993 -h int:value:$p -i $PIX/volume-on.svg Volume $p%
+	*MUTED*)
+		exec notify-send -a volume -u low -t 2000 -r 9993 -i $PIX/volume-mute.svg Volume Muted;;
+	*)
+		exec notify-send -a volume -u low -t 2000 -r 9993 -h int:value:$p -i $PIX/volume-on.svg Volume $p%
 	esac;;
-br)	b=$(brightnessctl -e4 set $2%$3 -m)
+
+br)
+	b=`brightnessctl -e4 set $2%$3 -m`
 	b=${b#*,*,*,}
 	exec notify-send -a backlight -u low -t 1000 -r 9994 -h int:value:${b%%%*} -i $PIX/brightness.svg Brightness ${b%%,*} ;;
-kb)	setxkbmap -query | grep -q ro && exec setxkbmap us
+
+kb)
+	setxkbmap -query | grep -q ro && exec setxkbmap us
 	exec setxkbmap ro std
+
 esac

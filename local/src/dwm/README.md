@@ -21,8 +21,15 @@ and key bindings are in `config.h`; `man ./dwm.1` lists the window management ke
   [preserveonrestart](https://dwm.suckless.org/patches/preserveonrestart/):
   <kbd>super+F5</kbd> or `pkill -HUP dwm` restarts dwm (to load a new build) without
   losing the windows' tags. There is no quit key; `pkill dwm` quits.
+- [systray](https://dwm.suckless.org/patches/systray/), cut down to one tray at the right end of
+  the focused monitor's bar. Unlike upstream's, it answers a GTK3 icon's resize request even
+  when the size stays the same, so an icon that docks alone isn't left blank.
 - New windows open centered.
 - Programs are started with `posix_spawn` instead of `fork`.
+- `drw.c` draws every font on the first font's baseline, so icons and emoji line up with the
+  text, and looks up a fallback font once: upstream's second lookup lets a `fonts.conf` that
+  lists Noto Color Emoji for `sans-serif` hand every missing icon to that font, which draws boxes.
+  Font Awesome comes after the emoji font in `config.h`, so its icons always use its own design.
 
 ## Installation
 

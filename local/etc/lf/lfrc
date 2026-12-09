@@ -56,6 +56,7 @@ cmd zip ${{
 cmd bulk-rename ${{
 	old=`mktemp`
 	new=`mktemp`
+	trap 'rm -- "$old" "$new"' 0
 	if [ -n "$fs" ]
 	then	fs="`basename -a -- $fs`"
 	else	fs="`ls`"
@@ -65,15 +66,10 @@ cmd bulk-rename ${{
 	$EDITOR "$new"
 	test "`wc -l < "$new"`" -ne "`wc -l < "$old"`" && exit
 	paste "$old" "$new" \
-	| while IFS= read -r names; do
-		src="`printf '%s' "$names" | cut -f1`"
-		dst="`printf '%s' "$names" | cut -f2`"
-		if [ "$src" = "$dst" ] || [ -e "$dst" ]; then
-			continue
-		fi
-		mv -- "$src" "$dst"
-	done
-	rm -- "$old" "$new"
+		| while IFS='	' read -r src dst
+		do	test "$src" = "$dst" -o -e "$dst" ||
+			mv -- "$src" "$dst"
+		done
 	lf -remote "send $id unselect"
 }}
 
@@ -93,11 +89,12 @@ map <c-s> set hidden!
 map ` !true
 map x $$f
 map X !$f
-map i invert-below
+nmap i visual
+vmap i visual-accept
 map b %setbg $f
 map f
 map F
 map W $setsid -f $TERMINAL >/dev/null 2>&1
 map Y $printf "'%s' " $fx | xclip -sel c
 map t $nsxiv -t "`pwd`" # opens thumbnail mode
-map <esc> cd /srv/media/tv
+nmap <esc> cd /srv/media/tv

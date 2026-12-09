@@ -14,7 +14,6 @@ g() { l=${1:-`xclip -o`}; if test "$l" && git -c credential.helper= clone "$l"; 
 u() { if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git add -A; git commit -m "update `date '+%Y%m%d_%H%M%S'`" && git -c credential.helper= push; fi }
 mcd() { mkdir -p "$1" && cd "$1"; }
 
-# Verbosity and settings that you pretty much just always are going to want.
 alias \
 	cp='cp -iv' \
 	cp1='safe cp' \
@@ -30,14 +29,12 @@ alias \
 	a=ani-cli \
 	aa='ani-cli -c'
 
-# Colorize commands when possible.
 alias \
 	ls='ls -hN --color=auto --group-directories-first' \
 	grep='grep --color=auto' \
 	diff='diff --color=auto' \
 	ip='ip -color=auto'
 
-# These common commands are just too long! Abbreviate them.
 alias \
 	ka=killall \
 	trem=transmission-remote \

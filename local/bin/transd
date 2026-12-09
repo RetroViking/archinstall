@@ -1,13 +1,12 @@
 #! /bin/sh
-# Since 4.1.0, a slow peer can hold a torrent's last blocks for half an hour
-# (upstream issue #8935); restarting the torrent drops its requests. Remove the
-# loop once a release includes the fix (PR #9103).
-# The stop only lands at the daemon's next 500 ms tick, and a start before it does
-# nothing. start-now, because a plain start puts the torrent at the back of the queue.
+: Since 4.1.0, a slow peer can hold the last blocks of a torrent for half an hour, issue 8935.
+: Restarting the torrent drops its requests. Drop the loop once a release has PR 9103.
+: The stop lands at the next tick of the daemon, every 500 ms, and a start before it does nothing.
+: start-now, as start would put the torrent at the back of the queue.
 
 transmission-daemon || exit
 p=`pidof -s transmission-daemon`
-# status reads transmission only when signaled: tell it when the daemon exits, however it's stopped
+: status reads transmission only when signaled, so tell it when the daemon exits
 waitpid $p && pkill -12 status &
 u=http://127.0.0.1:9091/transmission/rpc
 rpc() { curl -sH "$h" -d "{\"method\":\"torrent-$1\",\"arguments\":$2}" $u; }

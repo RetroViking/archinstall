@@ -1,11 +1,11 @@
 #! /bin/bash
-# bash, not sh: dash chokes on Japanese characters, and adding the torrent fails
+: bash, not sh: dash chokes on Japanese characters, and adding the torrent fails
 T=$XDG_DATA_HOME/trackers
 I=$PIX/transmission.svg
 D=https://nyaa.si
 S=https://example.com/search
-# GB:seeders tiers, best first: a search takes the best-seeded result
-# of up to 3 GB with 10+ seeders, else of up to 6 GB with 15+
+: P lists GB:seeders tiers, best first. A search takes the best-seeded result
+: of at most 3 GB with 10 seeders or more, else of at most 6 GB with 15 or more.
 P='3:10 6:15'
 
 if pidof transmission-daemon >/dev/null; then

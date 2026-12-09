@@ -65,12 +65,21 @@
 #define SPTAGMASK               (((1 << LENGTH(scratchpads)) - 1) << LENGTH(tags))
 #define TEXTW(X)                (drw_fontset_getwidth(drw, (X)) + lrpad)
 
+#define SYSTEM_TRAY_REQUEST_DOCK    0
+/* XEMBED messages */
+#define XEMBED_EMBEDDED_NOTIFY      0
+#define XEMBED_WINDOW_ACTIVATE      1
+#define XEMBED_FOCUS_IN             4
+#define XEMBED_MODALITY_ON          10
+
 /* enums */
 enum { CurNormal, CurResize, CurMove, CurLast }; /* cursor */
 enum { SchemeNorm, SchemeSel }; /* color schemes */
 enum { NetSupported, NetWMName, NetWMState, NetWMCheck,
+       NetSystemTray, NetSystemTrayOP, NetSystemTrayOrientation,
        NetWMFullscreen, NetActiveWindow, NetWMWindowType,
        NetWMWindowTypeDialog, NetClientList, NetClientInfo, NetLast }; /* EWMH atoms */
+enum { Manager, Xembed, XLast }; /* Xembed atoms */
 enum { WMProtocols, WMDelete, WMState, WMTakeFocus, WMLast }; /* default atoms */
 enum { ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle,
        ClkClientWin, ClkRootWin, ClkLast }; /* clicks */
@@ -268,6 +277,14 @@ static Client *swallowingclient(Window w);
 static Client *termforwin(const Client *c);
 static pid_t winpid(Window w);
 
+static int getsystraywidth(void);
+static void resizebarwin(Monitor *m);
+static void resizerequest(XEvent *e);
+static void sendmsg(Window w, Atom type, long l1, long l2, long l3);
+static void updatesystray(void);
+static void updatesystrayicongeom(Client *i, int w, int h);
+static Client *wintosystrayicon(Window w);
+
 /* variables */
 static const char broken[] = "broken";
 static char stext[256];
@@ -291,9 +308,10 @@ static void (*handler[LASTEvent]) (XEvent *) = {
 	[MapRequest] = maprequest,
 	[MotionNotify] = motionnotify,
 	[PropertyNotify] = propertynotify,
+	[ResizeRequest] = resizerequest,
 	[UnmapNotify] = unmapnotify
 };
-static Atom wmatom[WMLast], netatom[NetLast];
+static Atom wmatom[WMLast], netatom[NetLast], xatom[XLast];
 static int enablegaps = 1;
 static int restart = 0;
 static int running = 1;
@@ -302,7 +320,8 @@ static Clr **scheme;
 static Display *dpy;
 static Drw *drw;
 static Monitor *mons, *selmon;
-static Window root, wmcheckwin;
+static Window root, wmcheckwin, traywin;
+static Client *trayicons;
 static xcb_connection_t *xcon;
 
 /* configuration, allows nested code to access above variables */
@@ -485,7 +504,7 @@ buttonpress(XEvent *e)
 			arg.ui = 1 << i;
 		} else if (ev->x < x + TEXTW(selmon->ltsymbol))
 			click = ClkLtSymbol;
-		else if (ev->x > selmon->ww - (int)TEXTW(stext) + lrpad - 2)
+		else if (ev->x > selmon->ww - (int)TEXTW(stext) + lrpad - 2 - getsystraywidth())
 			click = ClkStatusText;
 		else
 			click = ClkWinTitle;
@@ -559,9 +578,33 @@ cleanupmon(Monitor *mon)
 void
 clientmessage(XEvent *e)
 {
+	XWindowAttributes wa;
 	XClientMessageEvent *cme = &e->xclient;
 	Client *c = wintoclient(cme->window);
 
+	if (cme->window == traywin) {
+		if (cme->message_type != netatom[NetSystemTrayOP]
+		|| cme->data.l[1] != SYSTEM_TRAY_REQUEST_DOCK
+		|| !XGetWindowAttributes(dpy, cme->data.l[2], &wa))
+			return;
+		c = ecalloc(1, sizeof(Client));
+		c->win = cme->data.l[2];
+		c->mon = selmon;
+		c->isfloating = 1;
+		c->next = trayicons;
+		trayicons = c;
+		updatesystrayicongeom(c, wa.width, wa.height);
+		XAddToSaveSet(dpy, c->win);
+		XSelectInput(dpy, c->win, StructureNotifyMask|PropertyChangeMask|ResizeRedirectMask);
+		XReparentWindow(dpy, c->win, traywin, 0, 0);
+		sendmsg(c->win, xatom[Xembed], XEMBED_EMBEDDED_NOTIFY, 0, traywin);
+		sendmsg(c->win, xatom[Xembed], XEMBED_FOCUS_IN, 0, traywin);
+		sendmsg(c->win, xatom[Xembed], XEMBED_WINDOW_ACTIVATE, 0, traywin);
+		sendmsg(c->win, xatom[Xembed], XEMBED_MODALITY_ON, 0, traywin);
+		setclientstate(c, NormalState);
+		updatesystray();
+		return;
+	}
 	if (!c)
 		return;
 	if (cme->message_type == netatom[NetWMState]) {
@@ -617,7 +660,7 @@ configurenotify(XEvent *e)
 				for (c = m->clients; c; c = c->next)
 					if (c->isfullscreen)
 						resizeclient(c, m->mx, m->my, m->mw, m->mh);
-				XMoveResizeWindow(dpy, m->barwin, m->wx, m->by, m->ww, bh);
+				resizebarwin(m);
 			}
 			focus(NULL);
 			arrange(NULL);
@@ -707,13 +750,22 @@ defaultgaps(const Arg *arg)
 void
 destroynotify(XEvent *e)
 {
-	Client *c;
+	Client *c, **tc;
 	XDestroyWindowEvent *ev = &e->xdestroywindow;
 
 	if ((c = wintoclient(ev->window)))
 		unmanage(c, 1);
 	else if ((c = swallowingclient(ev->window)))
 		unmanage(c->swallowing, 1);
+	else if ((c = wintosystrayicon(ev->window))) {
+		for (tc = &trayicons; *tc != c; tc = &(*tc)->next);
+		*tc = c->next;
+		free(c);
+		updatesystray();
+		/* make the icons that moved redraw */
+		for (c = trayicons; c; c = c->next)
+			XClearArea(dpy, c->win, 0, 0, 0, 0, True);
+	}
 }
 
 void
@@ -757,7 +809,7 @@ dirtomon(int dir)
 void
 drawbar(Monitor *m)
 {
-	int x, w, tw = 0;
+	int x, w, tw = 0, stw = 0;
 	int boxs = drw->fonts->h / 9;
 	int boxw = drw->fonts->h / 6 + 2;
 	unsigned int i, occ = 0, urg = 0;
@@ -768,10 +820,12 @@ drawbar(Monitor *m)
 
 	/* draw status first so it can be overdrawn by tags later */
 	if (m == selmon) { /* status is only drawn on selected monitor */
+		stw = getsystraywidth();
 		drw_setscheme(drw, scheme[SchemeNorm]);
 		tw = TEXTW(stext) - lrpad + 2; /* 2px right padding */
-		drw_text(drw, m->ww - tw, 0, tw, bh, 0, stext, 0);
+		drw_text(drw, m->ww - tw - stw, 0, tw, bh, 0, stext, 0);
 	}
+	resizebarwin(m);
 
 	for (c = m->clients; c; c = c->next) {
 		occ |= c->tags == TAGMASK ? 0 : c->tags;
@@ -794,7 +848,7 @@ drawbar(Monitor *m)
 	drw_setscheme(drw, scheme[SchemeNorm]);
 	x = drw_text(drw, x, 0, w, bh, lrpad / 2, m->ltsymbol, 0);
 
-	if ((w = m->ww - tw - x) > bh) {
+	if ((w = m->ww - tw - stw - x) > bh) {
 		if (m->sel) {
 			drw_setscheme(drw, scheme[m == selmon ? SchemeSel : SchemeNorm]);
 			drw_text(drw, x, 0, w, bh, lrpad / 2, m->sel->name, 0);
@@ -805,7 +859,7 @@ drawbar(Monitor *m)
 			drw_rect(drw, x, 0, w, bh, 1, 1);
 		}
 	}
-	drw_map(drw, m->barwin, 0, 0, m->ww, bh);
+	drw_map(drw, m->barwin, 0, 0, m->ww - stw, bh);
 }
 
 void
@@ -843,7 +897,7 @@ expose(XEvent *e)
 	XExposeEvent *ev = &e->xexpose;
 
 	if (ev->count == 0 && (m = wintomon(ev->window)))
-		drawbar(m);
+		m == selmon ? updatesystray() : drawbar(m);
 }
 
 void
@@ -1284,7 +1338,13 @@ propertynotify(XEvent *e)
 	Window trans;
 	XPropertyEvent *ev = &e->xproperty;
 
-	if ((ev->window == root) && (ev->atom == XA_WM_NAME))
+	if ((c = wintosystrayicon(ev->window))) {
+		if (ev->atom == XA_WM_NORMAL_HINTS) {
+			c->hintsvalid = 0;
+			updatesystrayicongeom(c, c->w, c->h);
+		}
+		updatesystray();
+	} else if ((ev->window == root) && (ev->atom == XA_WM_NAME))
 		updatestatus();
 	else if (ev->state == PropertyDelete)
 		return; /* ignore */
@@ -1670,6 +1730,9 @@ setup(void)
 	wmatom[WMTakeFocus] = XInternAtom(dpy, "WM_TAKE_FOCUS", False);
 	netatom[NetActiveWindow] = XInternAtom(dpy, "_NET_ACTIVE_WINDOW", False);
 	netatom[NetSupported] = XInternAtom(dpy, "_NET_SUPPORTED", False);
+	netatom[NetSystemTray] = XInternAtom(dpy, "_NET_SYSTEM_TRAY_S0", False);
+	netatom[NetSystemTrayOP] = XInternAtom(dpy, "_NET_SYSTEM_TRAY_OPCODE", False);
+	netatom[NetSystemTrayOrientation] = XInternAtom(dpy, "_NET_SYSTEM_TRAY_ORIENTATION", False);
 	netatom[NetWMName] = XInternAtom(dpy, "_NET_WM_NAME", False);
 	netatom[NetWMState] = XInternAtom(dpy, "_NET_WM_STATE", False);
 	netatom[NetWMCheck] = XInternAtom(dpy, "_NET_SUPPORTING_WM_CHECK", False);
@@ -1678,6 +1741,8 @@ setup(void)
 	netatom[NetWMWindowTypeDialog] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DIALOG", False);
 	netatom[NetClientList] = XInternAtom(dpy, "_NET_CLIENT_LIST", False);
 	netatom[NetClientInfo] = XInternAtom(dpy, "_NET_CLIENT_INFO", False);
+	xatom[Manager] = XInternAtom(dpy, "MANAGER", False);
+	xatom[Xembed] = XInternAtom(dpy, "_XEMBED", False);
 	/* init cursors */
 	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
 	cursor[CurResize] = drw_cur_create(drw, XC_sizing);
@@ -1886,7 +1951,8 @@ togglebar(const Arg *arg)
 {
 	selmon->showbar = !selmon->showbar;
 	updatebarpos(selmon);
-	XMoveResizeWindow(dpy, selmon->barwin, selmon->wx, selmon->by, selmon->ww, bh);
+	resizebarwin(selmon);
+	updatesystray();
 	arrange(selmon);
 }
 
@@ -2042,7 +2108,8 @@ unmapnotify(XEvent *e)
 			setclientstate(c, WithdrawnState);
 		else
 			unmanage(c, 0);
-	}
+	} else if (wintosystrayicon(ev->window))
+		updatesystray(); /* it maps the icons that unmapped themselves */
 }
 
 void
@@ -2264,7 +2331,7 @@ updatestatus(void)
 {
 	if (!gettextprop(root, XA_WM_NAME, stext, sizeof(stext)))
 		strcpy(stext, "dwm-"VERSION);
-	drawbar(selmon);
+	updatesystray();
 }
 
 void
@@ -2393,6 +2460,105 @@ swallowingclient(Window w)
 			if (c->swallowing && c->swallowing->win == w)
 				return c;
 	return NULL;
+}
+
+int
+getsystraywidth(void)
+{
+	int w = 0;
+	Client *i;
+
+	for (i = trayicons; i; i = i->next)
+		w += i->w + systrayspacing;
+	return w ? w + systrayspacing : 0;
+}
+
+void
+resizebarwin(Monitor *m)
+{
+	XMoveResizeWindow(dpy, m->barwin, m->wx, m->by, m->ww - (m == selmon ? getsystraywidth() : 0), bh);
+}
+
+void
+resizerequest(XEvent *e)
+{
+	XResizeRequestEvent *ev = &e->xresizerequest;
+	Client *i;
+
+	if ((i = wintosystrayicon(ev->window))) {
+		updatesystrayicongeom(i, ev->width, ev->height);
+		updatesystray();
+		configure(i);
+	}
+}
+
+void
+sendmsg(Window w, Atom type, long l1, long l2, long l3)
+{
+	XEvent ev = { .xclient = { .type = ClientMessage, .window = w, .message_type = type,
+		.format = 32, .data.l = { CurrentTime, l1, l2, l3 } } };
+
+	XSendEvent(dpy, w, False, StructureNotifyMask, &ev);
+}
+
+/* draws selmon's bar, then fits the tray to its right end */
+void
+updatesystray(void)
+{
+	XSetWindowAttributes wa = { .background_pixel = scheme[SchemeNorm][ColBg].pixel,
+		.event_mask = ButtonPressMask|ExposureMask, .override_redirect = True };
+	XWindowChanges wc = { .y = selmon->by, .height = bh, .sibling = selmon->barwin, .stack_mode = Above };
+	long horizontal = 0;
+	Client *i;
+	int x;
+
+	drawbar(selmon);
+	if (!traywin) {
+		traywin = XCreateWindow(dpy, root, 0, 0, 1, bh, 0, CopyFromParent, CopyFromParent,
+			CopyFromParent, CWBackPixel|CWEventMask|CWOverrideRedirect, &wa);
+		XChangeProperty(dpy, traywin, netatom[NetSystemTrayOrientation], XA_CARDINAL, 32,
+			PropModeReplace, (unsigned char *)&horizontal, 1);
+		XSetSelectionOwner(dpy, netatom[NetSystemTray], traywin, CurrentTime);
+		if (XGetSelectionOwner(dpy, netatom[NetSystemTray]) != traywin) {
+			fputs("dwm: unable to obtain system tray.\n", stderr);
+			XDestroyWindow(dpy, traywin);
+			traywin = 0;
+			return;
+		}
+		sendmsg(root, xatom[Manager], netatom[NetSystemTray], traywin, 0);
+		XMapWindow(dpy, traywin);
+	}
+	for (x = systrayspacing, i = trayicons; i; x += i->w + systrayspacing, i = i->next) {
+		i->mon = selmon;
+		XChangeWindowAttributes(dpy, i->win, CWBackPixel, &wa);
+		XMoveResizeWindow(dpy, i->win, x, 0, i->w, i->h);
+		XMapRaised(dpy, i->win);
+	}
+	wc.width = MAX(getsystraywidth(), 1);
+	wc.x = selmon->mx + selmon->mw - wc.width;
+	XConfigureWindow(dpy, traywin, CWX|CWY|CWWidth|CWHeight|CWSibling|CWStackMode, &wc);
+}
+
+void
+updatesystrayicongeom(Client *i, int w, int h)
+{
+	i->h = bh;
+	i->w = bh * w / h;
+	applysizehints(i, &i->x, &i->y, &i->w, &i->h, 0);
+	/* force icons into the systray dimensions if they don't want to */
+	if (i->h > bh) {
+		i->w = bh * i->w / i->h;
+		i->h = bh;
+	}
+}
+
+Client *
+wintosystrayicon(Window w)
+{
+	Client *i;
+
+	for (i = trayicons; i && i->win != w; i = i->next);
+	return i;
 }
 
 Client *

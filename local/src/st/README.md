@@ -9,6 +9,8 @@ key bindings are in `config.h`; `man ./st.1` lists the shortcuts.
   `HISTSIZE` in `st.h`): <kbd>alt+k/j</kbd>, <kbd>alt+u/d</kbd>, <kbd>shift+pageup/down</kbd>
   or the mouse wheel. In full-screen programs (less, vim) the wheel scrolls the
   program instead.
+  Fixed here: widening the window while a full-screen program runs no longer fills the new
+  columns of the shell's screen with that program's colors.
 - [externalpipe](https://st.suckless.org/patches/externalpipe/), piping the whole
   scrollback to two scripts installed alongside st:
   - `st-urlhandler`: <kbd>alt+l</kbd> opens and <kbd>alt+y</kbd> copies a URL, newest first.

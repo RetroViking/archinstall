@@ -6,7 +6,9 @@ static const unsigned int alpha = OPAQUE;   /* background opacity: 0xff is opaqu
 /* -fn option overrides fonts[0]; default X11 font or font set */
 static const char *fonts[] = {
 	"monospace:size=10",
-	"NotoColorEmoji:pixelsize=8:antialias=true:autohint=true"
+	"NotoColorEmoji:pixelsize=8:antialias=true:autohint=true",
+	"Font Awesome 7 Free:style=Solid:size=10",
+	"Font Awesome 7 Brands:size=10"
 };
 static const char *prompt      = NULL;      /* -p  option; prompt to the left of input field */
 static const char *colors[SchemeLast][2] = {

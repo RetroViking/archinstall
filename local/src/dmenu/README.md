@@ -9,7 +9,8 @@
 - [alpha](https://tools.suckless.org/dmenu/patches/alpha/): background opacity, set with
   `alpha` in `config.h`. It is set to opaque; other values need a compositor.
 
-The second font in `config.h` (Noto Color Emoji) shows emoji.
+The other fonts in `config.h` show emoji (Noto Color Emoji) and Font Awesome icons. `drw.c` has
+the same baseline and fallback-font fixes as dwm's.
 
 ## Installation
 

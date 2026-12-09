@@ -5,6 +5,10 @@ exec 2>/dev/null
 
 w=$2 h=$3 x=$4 y=$5
 
+# Text previews are indented two spaces (lf stopped doing it in r38), with builtins only:
+# lf closes the pipe after a screenful, so the loop never reads further.
+pad() { while IFS= read -r l || test "$l"; do printf '  %s\n' "$l"; done; }
+
 draw() {
 	printf '{"action":"add","identifier":"preview","x":%d,"y":%d,"width":%d,"height":%d,"scaler":"contain","path":"%s"}\n' \
 		"$x" "$y" "$w" "$h" "$1" >"$FIFO_UEBERZUG"
@@ -14,22 +18,31 @@ draw() {
 case $1 in
 	*.jpg|*.jpeg|*.png|*.bmp|*.webp|*.gif|\
 	*.JPG|*.JPEG|*.PNG|*.BMP|*.WEBP|*.GIF)
-	draw "$1"
+	draw "$1" ;;
+	*.txt|*.md|*.conf|*.cfg|*.ini|*.sh|*.c|*.h|*.py|*.lua|*.json|*.xml|\
+	*.yml|*.yaml|*.toml|*.csv|*.html|*.css|*.js|*.diff|*.patch|*.vim|*.tex)
+	# skips file, which takes most of the time; empty files, fifos and broken links still go through it
+	test -f "$1" -a -s "$1" && pad <"$1" && exit
 esac
 
 file=$1
 
-needs_update() { test ! -f "$1" || test "$file" -nt "$1" ; }
-c() { CACHE=$XDG_CACHE_HOME/lf/`IFS=/; set $file; IFS=_; printf %s "$*"` ;}
+c() { IFS=/; set -- $file; IFS=_; CACHE="$XDG_CACHE_HOME/lf/$*"; unset IFS; }
+# A thumbnail gets the mtime of its file, so a file replaced by one with an older
+# mtime, as mv and cp -p leave it, is rebuilt too: only an equal mtime is fresh.
+thumb() {
+	test "$file" -nt "$CACHE.jpg" -o "$file" -ot "$CACHE.jpg" && "$@" && touch -r "$file" "$CACHE.jpg"
+	draw "$CACHE.jpg"
+}
 
 case `file -Lb --mime-type -- "$1"` in
-	image/avif|image/x-xcf|image/svg+xml) c;needs_update "$CACHE.jpg" && magick "$1[0]" "$CACHE.jpg"; draw "$CACHE.jpg" ;;
+	image/avif|image/x-xcf|image/svg+xml) c; thumb magick "$1[0]" "$CACHE.jpg" ;;
 	image/*) draw "$1" ;;
-	text/troff) COLUMNS="$w" man "$1" | col -b; exit ;;
-	text/*|*/xml|application/*json) exec cat "$1" ;;
-	audio/*|application/octet-stream) mediainfo "$1" && exit ;;
-	video/*) c;needs_update "$CACHE.jpg" && ffmpegthumbnailer -i "$1" -o "$CACHE.jpg" -s 0; draw "$CACHE.jpg" ;;
-	*/pdf) c;needs_update "$CACHE.jpg" && pdftoppm -f 1 -singlefile -jpeg "$1" "$CACHE"; draw "$CACHE.jpg" ;;
-	application/*zip*|application/*tar|application/x-xz|application/x-7z-compressed|application/*rar*) exec bsdtar -tf "$1"
+	text/troff) COLUMNS=$((w - 2)) man "$1" | pad; exit ;;
+	text/*|*/xml|application/*json) pad <"$1"; exit ;;
+	audio/*|application/octet-stream) command -v mediainfo >/dev/null && mediainfo "$1" | pad && exit ;;
+	video/*) c; thumb ffmpegthumbnailer -i "$1" -o "$CACHE.jpg" -s 0 ;;
+	*/pdf) c; thumb pdftoppm -f 1 -singlefile -jpeg "$1" "$CACHE" ;;
+	application/*zip*|application/*tar|application/x-xz|application/x-7z-compressed|application/*rar*) bsdtar -tf "$1" | pad; exit
 esac
-file -Lb -- "$1" | fold -s -w "$w"
+file -Lb -- "$1" | fold -s -w $((w - 2)) | pad

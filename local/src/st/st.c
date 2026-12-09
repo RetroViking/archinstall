@@ -2764,6 +2764,8 @@ void
 tresize(int col, int row)
 {
 	int i, j;
+	/* blank, not term.c.attr: that holds the colors a full-screen program last used */
+	Glyph g = { .fg = defaultfg, .bg = defaultbg };
 	int minrow = MIN(row, term.row);
 	int linelen = MAX(col, term.linelen);
 	int *bp;
@@ -2784,12 +2786,12 @@ tresize(int col, int row)
 		for (i = 0; i < term.screen[0].size; ++i) {
 			if (term.screen[0].buffer[i]) {
 				term.screen[0].buffer[i] = xrealloc(term.screen[0].buffer[i], linelen * sizeof(Glyph));
-				clearline(term.screen[0].buffer[i], term.c.attr, term.linelen, linelen);
+				clearline(term.screen[0].buffer[i], g, term.linelen, linelen);
 			}
 		}
 		for (i = 0; i < minrow; ++i) {
 			term.screen[1].buffer[i] = xrealloc(term.screen[1].buffer[i], linelen * sizeof(Glyph));
-			clearline(term.screen[1].buffer[i], term.c.attr, term.linelen, linelen);
+			clearline(term.screen[1].buffer[i], g, term.linelen, linelen);
 		}
 	}
 	/* Allocate all visible lines for regular line buffer */
@@ -2799,7 +2801,7 @@ tresize(int col, int row)
 			term.screen[0].buffer[j] = xmalloc(linelen * sizeof(Glyph));
 		}
 		if (i >= term.row) {
-			clearline(term.screen[0].buffer[j], term.c.attr, 0, linelen);
+			clearline(term.screen[0].buffer[j], g, 0, linelen);
 		}
 	}
 	/* Resize alt screen */
@@ -2811,7 +2813,7 @@ tresize(int col, int row)
 	term.screen[1].buffer = xrealloc(term.screen[1].buffer, row * sizeof(Line));
 	for (i = term.row; i < row; ++i) {
 		term.screen[1].buffer[i] = xmalloc(linelen * sizeof(Glyph));
-		clearline(term.screen[1].buffer[i], term.c.attr, 0, linelen);
+		clearline(term.screen[1].buffer[i], g, 0, linelen);
 	}
 
 	/* resize to new height */

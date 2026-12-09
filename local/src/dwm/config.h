@@ -13,9 +13,10 @@ static const unsigned int gappoh    = 10;       /* horiz outer gap between windo
 static const unsigned int gappov    = 30;       /* vert outer gap between windows and screen edge */
 static int smartgaps                = 1;        /* 1 means no outer gap when there is only one window */
 static const int swallowfloating    = 0;        /* 1 means swallow floating windows by default */
+static const unsigned int systrayspacing = 2;   /* systray spacing */
 static const int showbar            = 1;        /* 0 means no bar */
 static const int topbar             = 0;        /* 0 means bottom bar */
-static const char *fonts[]          = { "Noto Sans CJK KR:style=Regular:size=10", "NotoColorEmoji:pixelsize=10:antialias=true:autohint=true" };
+static const char *fonts[]          = { "Noto Sans CJK KR:style=Regular:size=10", "NotoColorEmoji:pixelsize=10:antialias=true:autohint=true", "Font Awesome 7 Free:style=Solid:size=10", "Font Awesome 7 Brands:size=10" };
 static const char *colors[][3]      = {
 	/*               fg         bg         border   */
 	[SchemeNorm] = { "#bbbbbb", "#000000", "#444444" },
@@ -102,7 +103,6 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_equal,                 spawn,          RUN("ch", "vol", "3", "+") },
 	{ MODKEY|ShiftMask,             XK_equal,                 spawn,          RUN("ch", "vol", "15", "+") },
 
-	{ MODKEY,                       XK_i,                     spawn,          SHCMD("mpv --profile=normalize --terminal=no $WL") },
 	{ MODKEY,                       XK_m,                     spawn,          SHCMD("if pidof mpd >/dev/null || mpd; then $TERMINAL -e ncmpcpp; fi") },
 	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
 	{ MODKEY,                       XK_c,                     spawn,          RUN(TERMINAL, "-n", "floatterm", "-g", "60x20", "-e", "bluetui") },
@@ -111,6 +111,7 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv --terminal=no $(xclip -o)") },
 	{ MODKEY,                       XK_BackSpace,             spawn,          RUN("dl", "-d") },
 	{ MODKEY,                       XK_o,                     spawn,          RUN("watchlater") },
+	{ MODKEY|ShiftMask,             XK_o,                     spawn,          SHCMD("mpv --profile=normalize --terminal=no $WL") },
 	{ MODKEY,                       XK_u,                     spawn,          RUN("ch", "kb") },
 	{ MODKEY,                       XK_e,                     spawn,          RUN(BROWSER, "http://localhost:9091") },
 	{ MODKEY,                       XK_q,                     killclient,     {0} },
