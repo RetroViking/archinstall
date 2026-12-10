@@ -1,19 +1,16 @@
 #! /bin/sh
 
-conflict="eval notify-send 'conflicting options'; exit 1"
+conflict() { notify-send 'conflicting options'; exit 1; }
 
 while getopts o:c:pvatid opt
 do
 	case $opt in
 	o)	oarg=$OPTARG;;
-	c)	test "$flag" && $conflict
-		flag=$opt
-		carg=$OPTARG;;
+	c|i|d)	test "$flag" && conflict
+		flag=$opt carg=$OPTARG;;
 	p)	playlist=--yes-playlist;;
-	i|d)	test "$flag" && $conflict
-		flag=$opt;;
 	v|a|t)	case $flag in
-		*[!vat\ ]*) $conflict;;
+		*[!vat\ ]*) conflict;;
 		*$opt*)	: skip duplicates ;;
 		*)	flag="$flag $opt"
 		esac;;

@@ -109,7 +109,7 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_c,                     spawn,          RUN(TERMINAL, "-n", "floatterm", "-g", "60x20", "-e", "bluetui") },
 	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
 	{ Mod1Mask,                     XK_space,                 spawn,          RUN("menu", "sybil") },
-	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv --terminal=no $(xclip -o)") },
+	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv --terminal=no `xclip -o`") },
 	{ MODKEY,                       XK_BackSpace,             spawn,          RUN("dl", "-d") },
 	{ MODKEY,                       XK_o,                     spawn,          RUN("watchlater") },
 	{ MODKEY|ShiftMask,             XK_o,                     spawn,          SHCMD("mpv --profile=normalize --terminal=no $WL") },
@@ -163,12 +163,11 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_Right,                 focusmon,       {.i = +1 } },
 	{ MODKEY|ShiftMask,             XK_Right,                 tagmon,         {.i = +1 } },
 
-
 	{ MODKEY|ShiftMask,             XK_e,                     spawn,          RUN("menu", "transmission") },
 	{ MODKEY|ShiftMask,             XK_q,                     spawn,          RUN("menu", "shutdown") },
 	{ MODKEY|ShiftMask,             XK_x,                     spawn,          RUN("menu", "emby") },
 	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("mountctl") },
-	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mountctl", "unmount") },
+	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mountctl", "-u") },
 	{ MODKEY|ShiftMask,             XK_c,                     spawn,          RUN("menu", "bt") },
 	{ MODKEY|ShiftMask,             XK_i,                     spawn,          RUN("menu", "wifi") },
 	{ MODKEY,                       XK_F5,                    spawn,          RUN("pkill", "-HUP", "-x", "dwm") }, /* restart */
@@ -188,7 +187,7 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_AudioForward,      spawn,          RUN("mpc", "seek", "+10") },
 	{ 0,                            XF86XK_AudioMedia,        spawn,          RUN(TERMINAL, "-e", "ncmpcpp") },
 	{ 0,                            XF86XK_AudioMicMute,      spawn,          RUN("pactl", "set-source-mute", "@DEFAULT_SOURCE@", "toggle") },
-	{ 0,                            XK_KP_Add,                spawn,          SHCMD("xdotool key ctrl+c && transadd $(xclip -o)") },
+	{ 0,                            XK_KP_Add,                spawn,          SHCMD("xdotool key ctrl+c && transadd `xclip -o`") },
 	{ 0,                            XF86XK_Calculator,        spawn,          RUN(TERMINAL, "-e", "bc", "-l") },
 	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },
 	{ 0,                            XF86XK_DOS,               spawn,          RUN(TERMINAL) },

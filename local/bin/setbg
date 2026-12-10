@@ -8,7 +8,7 @@ case $1 in
 esac
 case $1 in
 /*)	f=$1 ;;
-?*)	f=`pwd`/$1
+?*)	f=$PWD/$1
 esac
 
 test "$f" &&

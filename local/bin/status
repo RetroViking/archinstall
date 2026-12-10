@@ -96,13 +96,13 @@ while :; do
 	done </proc/meminfo
 	m=$(( (a-f)*100/a ))
 	read rc </sys/class/thermal/thermal_zone0/temp &&
-	cpu=${rc%000}°C
+	cpu=$((rc/1000))°C
 	read a f <<-!
 	`stat -f -c '%b %a' /`
 	!
 	disk=$(( (a-f)*100/a ))
 	read bs <$BS
-	case "$bs" in
+	case $bs in
 	Full)	b='' ;;
 	*)	read c <$BC
 		test $c -le 25 && c="[ ! ] $c"

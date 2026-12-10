@@ -1,16 +1,13 @@
 #! /bin/sh
 
-test "$NSXIV_USING_NULL" = 1 && DELIM='\0' || DELIM='\n'
-
 escape() { printf "'%s' " "`printf '%s' "$1" | sed -e "s/'/'\\\\''/g"`"; }
 rotate() {
-	tr "$DELIM" '\0' | xargs -0 realpath -z | sort -z -u | xargs -0 -I {} sh -c '
-		degree="$1"
-		case "`file -b -i "{}"`" in
-		image/jpeg*) jpegtran -rotate "$degree" -copy all -outfile "{}" "{}" ;;
-		*)           mogrify  -rotate "$degree" "{}" ;;
+	tr '\n' '\0' | xargs -0 realpath | sort -u | while IFS= read -r f
+	do	case `file -bi "$f"` in
+		image/jpeg*)	jpegtran -rotate $1 -copy all -outfile "$f" "$f" ;;
+		*)	mogrify -rotate $1 "$f"
 		esac
-	' -- "$1"
+	done
 }
 
 case $1 in

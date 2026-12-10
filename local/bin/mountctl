@@ -3,7 +3,7 @@
 set -e
 
 case $1 in
-unmount)
+-u)
 	list=`
 		: MOUNTED DROIDS
 		findmnt -t fuse -Pno SOURCE,TARGET | while read -r line; do
@@ -26,8 +26,7 @@ unmount)
 	target=/${chosen#*/}
 	target=${target%% (*}
 	sudo umount -l "$target"
-	notify-send "Device unmounted" "$chosen has been unmounted"
-	exit
+	exec notify-send "Device unmounted" "$chosen has been unmounted"
 esac
 
 list=`
@@ -36,7 +35,8 @@ list=`
 		findmnt -S simple-mtpfs-${line%%:*} >/dev/null ||
 		printf '📱%s\n' "$line"
 	done
-	: MOUNTABLE VOLUMES
+	: MOUNTABLE VOLUMES. Others are skipped with continue: under set -e, a
+	: last pass ending in a false test would fail this assignment and quit
 	lsblk -Ppo NAME,TYPE,SIZE,LABEL,FSTYPE,MOUNTPOINT | while read -r line; do
 		eval "$line"
 		test -n "$MOUNTPOINT" -o \( "$TYPE" != part -a "$TYPE" != rom \) && continue
@@ -48,7 +48,7 @@ test "$list"
 chosen=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
 
 askmp() {
-	mountpoint=`find /mnt /usr/$USER -maxdepth 1 -type d -empty 2>/dev/null | dmenu -i -p 'Mount this device where?'`
+	mountpoint=`find /mnt $HOME -maxdepth 1 -type d -empty 2>/dev/null | dmenu -i -p 'Mount this device where?'`
 	test "$mountpoint"
 	if [ ! -d "$mountpoint" ]; then
 		a=`printf 'No\nYes' | dmenu -i -p "$mountpoint does not exist. Create it?"`
@@ -59,7 +59,7 @@ askmp() {
 case $chosen in
 💾*)	device=${chosen#💾}
 	device=${device%% (*}
-	sudo mount "$device" && notify-send "💾 Device Mounted" "$device mounted" && exit
+	sudo mount "$device" && exec notify-send "💾 Device Mounted" "$device mounted"
 	askmp
 	case `lsblk -no FSTYPE "$device"` in
 		vfat) sudo mount -t vfat "$device" "$mountpoint" -o rw,umask=0000 ;;

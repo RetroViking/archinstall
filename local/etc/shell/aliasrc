@@ -5,7 +5,7 @@ alias wget='wget --hsts-file=$XDG_STATE_HOME/wget-hsts'
 alias adb='HOME=$XDG_DATA_HOME/android adb'
 
 for command in \
-	mount umount pacman updatedb su shutdown poweroff reboot
+	mount umount pacman su shutdown poweroff reboot
 do
 	alias $command="sudo $command"
 done; unset command

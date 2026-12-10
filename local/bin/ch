@@ -5,7 +5,6 @@ case $1 in
 vol)
 	case $2 in
 	mute)	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle;;
-
 	*)	# A held key runs this faster than it finishes: the lock keeps steps from overwriting each other.
 		# pactl, not wpctl: bursts of wpctl set-volume desync the sink from its route and freeze the volume.
 		# ch.vol holds the volume last shown, so a step up at 100% changes nothing.

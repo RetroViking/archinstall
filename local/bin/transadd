@@ -19,7 +19,7 @@ fi
 find "$T" -mtime +0 -exec rm {} \; 2>/dev/null
 
 if [ ! -s $T ]; then
-	curl -sLZ https://cf.trackerslist.com/best.txt \
+	curl -sL https://cf.trackerslist.com/best.txt \
 	| awk 'NF && !seen[$0]++' >$T
 fi
 

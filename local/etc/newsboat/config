@@ -5,8 +5,6 @@ auto-reload yes
 reload-threads 100
 cleanup-on-quit yes
 
-external-url-viewer "urlscan -dc -r 'linkhandler {}'"
-
 # Podcasts
 download-path "~/music/podcasts/%h/%n"
 download-filename-format "%F-%t.%e"
@@ -37,7 +35,6 @@ browser linkhandler
 macro , set browser "mpv --terminal=no"; one; set browser linkhandler
 macro t set browser "dl -v" ; open-in-browser ; set browser linkhandler
 macro a set browser "dl -a" ; open-in-browser ; set browser linkhandler
-macro w set browser "lynx" ; open-in-browser ; set browser linkhandler
 macro c set browser "echo %u | xclip -r -sel c" ; open-in-browser ; set browser linkhandler
 
 color listnormal default default

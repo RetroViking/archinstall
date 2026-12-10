@@ -51,7 +51,8 @@ changed it: port what matters into `config.h`, then `git rm` the file.
 [simple-mtpfs](local/src/simple-mtpfs), which `mountctl` uses for phones, is
 built from upstream's git with a patch on top, so changes made on the phone
 show up without a remount. `archinstall` builds it; to update or rebuild it,
-run `makepkg -si` in its directory. Once upstream merges the patch
+run `makepkg -sif` in its directory (without `-f`, makepkg reinstalls the
+last build when upstream hasn't changed). Once upstream merges the patch
 ([PR #101](https://github.com/phatina/simple-mtpfs/pull/101)), the build
 notices and carries on.
 
