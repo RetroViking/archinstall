@@ -1,7 +1,8 @@
 # vim: filetype=sh
 
 alias vim=nvim vimdiff='nvim -d'
-test -f "$MBSYNCRC" && alias mbsync='mbsync -c $MBSYNCRC'
+alias wget='wget --hsts-file=$XDG_STATE_HOME/wget-hsts'
+alias adb='HOME=$XDG_DATA_HOME/android adb'
 
 for command in \
 	mount umount pacman updatedb su shutdown poweroff reboot
@@ -23,7 +24,7 @@ alias \
 	bc='bc -ql' \
 	rsync='rsync -vrPlu' \
 	mkd='mkdir -pv' \
-	y='yt-dlp "$(xclip -o)"' \
+	y='yt-dlp "`xclip -o`"' \
 	t=tsp \
 	ffmpeg='ffmpeg -hide_banner' \
 	a=ani-cli \

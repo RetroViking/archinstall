@@ -103,7 +103,8 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_equal,                 spawn,          RUN("ch", "vol", "3", "+") },
 	{ MODKEY|ShiftMask,             XK_equal,                 spawn,          RUN("ch", "vol", "15", "+") },
 
-	{ MODKEY,                       XK_m,                     spawn,          SHCMD("if pidof mpd >/dev/null || mpd; then $TERMINAL -e ncmpcpp; fi") },
+	/* mpd only notices changes in ~/music while it runs: rescan when starting it */
+	{ MODKEY,                       XK_m,                     spawn,          SHCMD("if pidof mpd >/dev/null || { mpd && mpc -q update; }; then $TERMINAL -e ncmpcpp; fi") },
 	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
 	{ MODKEY,                       XK_c,                     spawn,          RUN(TERMINAL, "-n", "floatterm", "-g", "60x20", "-e", "bluetui") },
 	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
@@ -166,8 +167,8 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_e,                     spawn,          RUN("menu", "transmission") },
 	{ MODKEY|ShiftMask,             XK_q,                     spawn,          RUN("menu", "shutdown") },
 	{ MODKEY|ShiftMask,             XK_x,                     spawn,          RUN("menu", "emby") },
-	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("mounter") },
-	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mounter", "unmount") },
+	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("mountctl") },
+	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mountctl", "unmount") },
 	{ MODKEY|ShiftMask,             XK_c,                     spawn,          RUN("menu", "bt") },
 	{ MODKEY|ShiftMask,             XK_i,                     spawn,          RUN("menu", "wifi") },
 	{ MODKEY,                       XK_F5,                    spawn,          RUN("pkill", "-HUP", "-x", "dwm") }, /* restart */
@@ -175,6 +176,7 @@ static const Key keys[] = {
 	{ MODKEY|ShiftMask,             XK_space,                 togglefloating, {0} },
 
 	{ 0,                            XK_Print,                 spawn,          RUN("maimpick") },
+	{ ShiftMask,                    XK_Print,                 spawn,          RUN("maimpick", "5") },
 
 	/* the volume keys are bound in keyd: /etc/keyd/default.conf */
 	{ 0,                            XF86XK_AudioPrev,         spawn,          RUN("mpc", "prev") },

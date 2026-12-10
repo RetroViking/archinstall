@@ -1,14 +1,37 @@
+# Without a line here, xdg-open takes whichever program claiming the type
+# sorts first: that is how calibre's editor got .docx.
 [Default Applications]
+text/plain=text.desktop;
 text/x-shellscript=text.desktop;
+inode/directory=file.desktop;
 x-scheme-handler/magnet=torrent.desktop;
 application/x-bittorrent=torrent.desktop;
-x-scheme-handler/mailto=mail.desktop;
-text/plain=text.desktop;
-application/postscript=pdf.desktop;
 application/pdf=pdf.desktop;
+application/postscript=pdf.desktop;
+application/epub+zip=pdf.desktop;
+image/vnd.djvu=pdf.desktop;
 image/png=img.desktop;
 image/jpeg=img.desktop;
 image/gif=img.desktop;
-video/x-matroska=video.desktop
-video/mp4=video.desktop
-inode/directory=file.desktop
+image/webp=img.desktop;
+image/avif=img.desktop;
+image/svg+xml=img.desktop;
+image/bmp=img.desktop;
+image/tiff=img.desktop;
+image/heif=img.desktop;
+image/jxl=img.desktop;
+image/jp2=img.desktop;
+image/x-portable-anymap=img.desktop;
+image/x-tga=img.desktop;
+video/x-matroska=video.desktop;
+video/mp4=video.desktop;
+video/webm=video.desktop;
+video/ogg=video.desktop;
+audio/flac=video.desktop;
+audio/ogg=video.desktop;
+audio/webm=video.desktop;
+text/html=firefox.desktop;
+application/xhtml+xml=firefox.desktop;
+application/vnd.openxmlformats-officedocument.wordprocessingml.document=libreoffice-writer.desktop;
+application/vnd.ms-word.document.macroenabled.12=libreoffice-writer.desktop;
+application/x-mobi8-ebook=calibre-ebook-viewer.desktop;

@@ -13,43 +13,34 @@ XINITRC=$XDG_CONFIG_HOME/x11/xinitrc
 XAUTHORITY=$XDG_RUNTIME_DIR/Xauthority # This line will break some DMs.
 CLAUDE_CONFIG_DIR=$XDG_CONFIG_HOME/claude
 PIPX_BIN_DIR=$DOTS/bin
-NOTMUCH_CONFIG=$XDG_CONFIG_HOME/notmuch-config
-WGETRC=$XDG_CONFIG_HOME/wget/wgetrc
+PIPX_MAN_DIR=$XDG_DATA_HOME/man
+PIPX_COMPLETION_DIR=$XDG_DATA_HOME
 INPUTRC=$XDG_CONFIG_HOME/shell/inputrc
 GNUPGHOME=$XDG_DATA_HOME/gnupg
-WINEPREFIX=$XDG_DATA_HOME/wineprefixes/default
 KODI_DATA=$XDG_DATA_HOME/kodi
 WL=${XDG_VIDEOS_DIR:-$HOME/videos}/Watchlist
 PIX=$XDG_DATA_HOME/icons
 NOTES_DIR=$XDG_DATA_HOME/notes
 NOTES_FILE=$XDG_DATA_HOME/capture
 PASSWORD_STORE_DIR=$XDG_DATA_HOME/password-store
-TMUX_TMPDIR=$XDG_RUNTIME_DIR
-ANDROID_SDK_HOME=$XDG_CONFIG_HOME/android
 CARGO_HOME=$XDG_DATA_HOME/cargo
 GOPATH=$XDG_DATA_HOME/go
 GOMODCACHE=$XDG_CACHE_HOME/go/mod
-ANSIBLE_CONFIG=$XDG_CONFIG_HOME/ansible/ansible.cfg
-UNISON=$XDG_DATA_HOME/unison
-MBSYNCRC=$XDG_CONFIG_HOME/mbsync/config
-ELECTRUMDIR=$XDG_DATA_HOME/electrum
-SQLITE_HISTORY=$XDG_DATA_HOME/sqlite_history
+NPM_CONFIG_CACHE=$XDG_CACHE_HOME/npm
+SQLITE_HISTORY=$XDG_STATE_HOME/sqlite_history
+PYTHON_HISTORY=$XDG_STATE_HOME/python_history
 _JAVA_OPTIONS=-Djava.util.prefs.userRoot=$XDG_CONFIG_HOME/java
 
 : Other program settings:
 TS_SLOTS=3
-DICS=/usr/share/stardict/dic/
 FZF_DEFAULT_OPTS='--layout=reverse --height 40%'
-QT_QPA_PLATFORMTHEME=gtk2		# Have QT use gtk2 theme.
 MOZ_USE_XINPUT2=1			# Mozilla smooth scrolling/touchpads.
 _JAVA_AWT_WM_NONREPARENTING=1		# Fix for Java applications in dwm
-AWT_TOOLKIT=MToolkit
-#wmname LG3D
+#wmname LG3D				# Older fix (pacman -S wmname) if Java windows stay blank
 
 shortcuts >/dev/null 2>&1
 
 : Hardware acceleration
-MOZ_X11_EGL=1
 MOZ_DISABLE_RDD_SANDBOX=1
 
 : Start Xorg after login

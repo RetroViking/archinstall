@@ -3,11 +3,11 @@
 set -euf
 p=${XDG_CONFIG_HOME?}/lf
 
-if test -n "${DISPLAY-}" -a -z "${FIFO_UEBERZUG-}"; then
+if [ -n "${DISPLAY-}" -a -z "${FIFO_UEBERZUG-}" ]; then
 	mkdir -p ${XDG_CACHE_HOME?}/lf
 	FIFO_UEBERZUG=/tmp/lf$$ export FIFO_UEBERZUG
 	mkfifo $FIFO_UEBERZUG
-	until test ! -p $FIFO_UEBERZUG || ueberzug layer -s <$FIFO_UEBERZUG; do :; done &
+	until [ ! -p $FIFO_UEBERZUG ] || ueberzug layer -s <$FIFO_UEBERZUG; do :; done &
 	exec 3>$FIFO_UEBERZUG
 	trap 'exec 3>&-; rm $FIFO_UEBERZUG' 0
 	lf -command "set previewer $p/previewer; set cleaner $p/cleaner; source $p/shortcutrc" ${1+"$@"} 3>&-

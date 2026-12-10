@@ -22,7 +22,8 @@ unmount)
 	test "$list"
 	chosen=`printf '%s\n' "$list" | dmenu -i -p 'Unmount which device?'`
 	test "$chosen"
-	target=${chosen#?}
+	: the path starts at the first slash, however many bytes the icon takes
+	target=/${chosen#*/}
 	target=${target%% (*}
 	sudo umount -l "$target"
 	notify-send "Device unmounted" "$chosen has been unmounted"
@@ -32,8 +33,7 @@ esac
 list=`
 	: MOUNTABLE DROIDS
 	simple-mtpfs -l 2>/dev/null | while read -r line; do
-		mtpnum=${line%%:*}
-		findmnt -nS simple-mtpfs-$mtpnum >/dev/null 2>&1 ||
+		findmnt -S simple-mtpfs-${line%%:*} >/dev/null ||
 		printf '📱%s\n' "$line"
 	done
 	: MOUNTABLE VOLUMES
@@ -63,7 +63,7 @@ case $chosen in
 	askmp
 	case `lsblk -no FSTYPE "$device"` in
 		vfat) sudo mount -t vfat "$device" "$mountpoint" -o rw,umask=0000 ;;
-		exfat|ntfs*) sudo mount "$device" "$mountpoint" -o uid="$(id -u)",gid="$(id -g)" ;;
+		exfat|ntfs*) sudo mount "$device" "$mountpoint" -o uid=`id -u`,gid=`id -g` ;;
 		*) sudo mount "$device" "$mountpoint"
 	esac
 	notify-send "💾 Device Mounted" "$device mounted to $mountpoint"

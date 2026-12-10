@@ -20,14 +20,14 @@ shutdown)
 	test "`printf 'Yes\nNo' | dmenu -i -p 'Shutdown?'`" = Yes && shutdown -h now ;;
 
 sybil)
-	if test -e $DOTS/bin/sybil-add
+	if [ -e $DOTS/bin/sybil-add ]
 	then	st -n floatterm -g 60x1 -e sh -c 'read -r i; test "$i" && setsid -f sybil-add "$i"'
 	else	notify-send 'Script is missing'
 	fi ;;
 
 bt)
 	n=Bluetooth s=34
-	if test "`cat /sys/class/bluetooth/hci0/rfkill*/state`" -eq 1
+	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/state`" -eq 1 ]
 	then	set off disabled 'rfkill block bluetooth'
 	else	set on enabled 'rfkill unblock bluetooth'
 	fi
@@ -35,7 +35,7 @@ bt)
 
 wifi)
 	n=Wi-Fi s=35
-	if test "`cat /sys/class/net/w*/operstate`" = up
+	if [ "`cat /sys/class/net/w*/operstate`" = up ]
 	then	set off disabled 'nmcli r wifi off'
 	else	set on enabled 'nmcli r wifi on'
 	fi

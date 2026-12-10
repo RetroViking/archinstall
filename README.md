@@ -48,6 +48,18 @@ Git merges upstream's changes into the patched code; fix any conflicts, then
 rebuild and test. A conflict on a deleted file like `config.def.h` means upstream
 changed it: port what matters into `config.h`, then `git rm` the file.
 
+[simple-mtpfs](local/src/simple-mtpfs), which `mountctl` uses for phones, is
+built from upstream's git with a patch on top, so changes made on the phone
+show up without a remount. `archinstall` builds it; to update or rebuild it,
+run `makepkg -si` in its directory. Once upstream merges the patch
+([PR #101](https://github.com/phatina/simple-mtpfs/pull/101)), the build
+notices and carries on.
+
+If the internet dies, typically after heavy downloading, run `netdiag` before
+rebooting. It saves the network state to `~/local/var/state/netdiag-<time>.txt`,
+then tries fixes cheaper than a reboot (Wi-Fi off and on, reloading the ath9k
+driver, re-adding the Wi-Fi card) and stops at the first that works.
+
 ## Install these dotfiles and all dependencies
 
 This installs Arch Linux from scratch on a UEFI machine and **wipes the whole

@@ -38,7 +38,7 @@ case $S in
 esac
 
 i=1 url=$S/$1/
-while [ $i -le $p ]; do
+while test $i -le $p; do
 	echo url = \"$url\"
 	i=$((i+1)) url=$S/$1/page/$i/
 done \
@@ -48,7 +48,7 @@ done \
 	| curl -fLZ$A --parallel-max 100 --output-dir $d --create-dirs --no-clobber -K -
 ret=$?
 
-for f in $d/*[0-9]; do [ -f $f ] && safe mv $f ${f%.[0-9]*}; done
+for f in $d/*[0-9]; do test -f $f && safe mv $f ${f%.[0-9]*}; done
 
 case $ret in
 0)	echo $R OK ;;

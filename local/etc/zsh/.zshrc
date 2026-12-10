@@ -50,7 +50,7 @@ preexec() { echo -ne '\e[5 q' ;} # and for the programs run from the prompt
 
 # Use lf to switch directories and bind it to ctrl-o
 lfcd () {
-    cd "$(lf -print-last-dir "$@")"
+    cd "`lf -print-last-dir "$@"`"
 }
 bindkey -s '^o' '^ulfcd\n'
 
