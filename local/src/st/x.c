@@ -1888,12 +1888,16 @@ xsixel(char *s, int col, int *cols, int *rows)
 		px[i] = dc.col[defaultbg].pixel;
 
 	for (s++; (cmd = *s++);) {
-		for (i = 0; BETWEEN(*s, '0', '9'); s += *s == ';')
-			a[i++ % LEN(a)] = strtoul(s, &s, 10);
+		/* by hand: with strtoul the whole decoding takes half as long again */
+		for (i = a[0] = 0; BETWEEN(*s, '0', ';'); s++)
+			if (*s == ';')
+				a[++i % LEN(a)] = 0;
+			else
+				a[i % LEN(a)] = a[i % LEN(a)] * 10 + *s - '0';
 		switch (cmd) {
 		case '#': /* use a color, after setting it if RGB percentages follow */
 			c = a[0] % LEN(pal);
-			if (i == 5)
+			if (i == 4)
 				for (pal[c] = 0xff, i = 2; i < 5; i++)
 					pal[c] = pal[c] << 8 | (a[i] * 255 + 50) / 100;
 			break;

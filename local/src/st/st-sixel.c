@@ -3,41 +3,44 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <sys/ioctl.h>
 #include <Imlib2.h>
 
-#define MIN(a, b)	((a) < (b) ? (a) : (b))
 #define MAX(a, b)	((a) < (b) ? (b) : (a))
-/* a color with ten bits per channel, so that three sums fit in one */
-#define RGB(r, g, b)	((uint32_t)(r) << 20 | (g) << 10 | (b))
-#define PERCENT(sum)	(((sum) * 100 / (left - kept) + 127) / 255)
+#define REGISTERS	1024
 
-/* whether no channel of the two colors differs by more than n */
-static int
-alike(uint32_t a, uint32_t b, int n)
+/*
+ * A color in percent, as sixels have it, seven bits per channel; 0 if it is
+ * transparent. Percents are 2.55 times coarser than the picture's colors, which
+ * shows in gradients unless t, from 0 to 254, varies what gets rounded up.
+ */
+static uint32_t
+percent(uint32_t c, int t)
 {
-	uint32_t top = RGB(512, 512, 512), max = top + RGB(n, n, n);
+	uint32_t a = c >> 24, p = a > 0;
+	int i;
 
-	return ((max + a - b) & (max + b - a) & top) == top;
+	for (i = 16; i >= 0; i -= 8)
+		p = p << 7 | ((c >> i & 255) * a / 255 * 100 + t) / 255;
+	return p;
 }
 
 /*
  * st-sixel file cols rows: print a picture as sixels, shrunk to fit the cells.
  *
- * Sixels come in bands six pixels high, one color after the other. The usual
- * encoders choose 256 colors for the whole picture and dither to hide it, which
- * looks like grain. But st draws with a color as soon as it is set, so setting the same one
- * over and over gives every band as many as it needs.
+ * Sixels come in bands six pixels high, drawn in passes from left to right. The
+ * usual encoders choose 256 colors for the whole picture and draw one per pass.
+ * But st draws with a color as soon as it is set, so a pass can change it at any
+ * column, and six passes are enough for all the colors a band has.
  */
 int
 main(int argc, char *argv[])
 {
-	struct { uint32_t c; short x, bit; } *px;
+	static int def[1 << 22]; /* the number of each color's last definition, if any */
 	struct winsize ws;
-	uint32_t *data, c;
-	char *band;
-	int w, h, maxw, maxh, x, y, i, n, left, kept, end, run, r, g, b, a;
+	uint32_t *data, *band, *p, c = 0, next;
+	int w, h, maxw, maxh, top, x, y, i, left, bits;
+	int n = REGISTERS; /* definitions, counted from here so that 0 is too long ago */
 
 	if (argc != 4 || ioctl(open("/dev/tty", O_RDONLY), TIOCGWINSZ, &ws) < 0)
 		return 1;
@@ -55,52 +58,45 @@ main(int argc, char *argv[])
 		w = MAX(w * maxh / h, 1), h = maxh;
 	imlib_context_set_image(imlib_create_cropped_scaled_image(0, 0, x, y, w, h));
 	data = imlib_image_get_data_for_reading_only();
-	px = malloc(w * 6 * sizeof(*px));
-	band = calloc(w, 1);
+	band = malloc(w * 6 * sizeof(*band));
 
 	printf("\033Pq\"1;1;%d;%d", w, h);
-	for (y = 0; y < h; y += 6, putchar('-')) {
-		/* the pixels left to draw, without the transparent ones */
-		for (left = x = 0; x < w; x++)
-			for (i = 0; i < 6 && y + i < h; i++) {
-				c = data[(y + i) * w + x];
-				if (!(a = c >> 24))
-					continue;
-				px[left].x = x;
-				px[left].bit = 1 << i;
-				px[left++].c = RGB((c >> 16 & 255) * a / 255,
-						(c >> 8 & 255) * a / 255, (c & 255) * a / 255);
-			}
+	for (top = 0; top < h; top += 6, putchar('-')) {
 		/*
-		 * Draw the first one and those like it in their average color, until
-		 * none are left. The more colors a band has, the less alike they need
-		 * to be: banding only shows where there are few.
+		 * The band column by column, 0 where there is nothing (left) to draw.
+		 * 63 and 109 (the quasi-random sequence R2) vary the rounding without
+		 * a visible pattern.
 		 */
-		for (n = 0; left; n++, left = kept) {
-			c = px[0].c;
-			for (i = kept = end = r = g = b = 0; i < left; i++) {
-				if (!alike(px[i].c, c, MIN(1 + n / 32, 4))) {
-					px[kept++] = px[i];
-					continue;
-				}
-				r += px[i].c >> 20;
-				g += px[i].c >> 10 & 255;
-				b += px[i].c & 255;
-				band[px[i].x] |= px[i].bit;
-				end = px[i].x + 1;
-			}
-			printf("#0;2;%d;%d;%d", PERCENT(r), PERCENT(g), PERCENT(b));
-			for (x = 0; x < end; x += run) {
-				for (run = 1; x + run < end && band[x + run] == band[x]; run++);
-				if (run > 3)
-					printf("!%d", run);
-				else
-					run = 1;
-				putchar('?' + band[x]);
-			}
-			memset(band, 0, end);
-			putchar('$');
+		for (left = i = 0; i < w * 6; i++) {
+			x = i / 6;
+			y = top + i % 6;
+			band[i] = y < h ? percent(data[y * w + x], (x * 63 + y * 109) % 255) : 0;
+			left += band[i] > 0;
 		}
+		for (; left; putchar('$'))
+			for (p = band; p < band + w * 6; p += 6) {
+				/* stay with the color if the column has it, else take its first */
+				for (next = i = 0; i < 6; i++)
+					if (p[i] && (!next || p[i] == c))
+						next = p[i];
+				if (next && next != c) {
+					c = next;
+					if (n - def[c] < REGISTERS) { /* still in its register */
+						printf("#%d", def[c] % REGISTERS);
+					} else {
+						def[c] = ++n;
+						printf("#%d;2;%d;%d;%d", n % REGISTERS,
+								c >> 14 & 127, c >> 7 & 127, c & 127);
+					}
+				}
+				for (bits = i = 0; next && i < 6; i++)
+					if (p[i] == c) {
+						bits |= 1 << i;
+						p[i] = 0;
+						left--;
+					}
+				putchar('?' + bits);
+			}
 	}
 	printf("\033\\");
 	return 0;

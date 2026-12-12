@@ -2756,12 +2756,13 @@ twrite(const char *buf, int buflen, int show_ctrl)
 	}
 
 	for (n = 0; n < buflen; n += charsize) {
-		/* what tputc does to a string's plain characters: an image has 250000 */
-		if (term.esc & ESC_STR && BETWEEN(buf[n], ' ', '~') &&
-		    strescseq.len + 1 < strescseq.siz && !IS_SET(MODE_PRINT)) {
-			strescseq.buf[strescseq.len++] = buf[n];
-			charsize = 1;
-			continue;
+		/* what tputc does to a string's plain characters: an image has a million */
+		if (term.esc & ESC_STR && !IS_SET(MODE_PRINT)) {
+			while (n < buflen && BETWEEN(buf[n], ' ', '~') &&
+			       strescseq.len + 1 < strescseq.siz)
+				strescseq.buf[strescseq.len++] = buf[n++];
+			if (n == buflen)
+				break;
 		}
 		if (IS_SET(MODE_UTF8)) {
 			/* process a complete utf8 char */
