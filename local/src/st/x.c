@@ -227,6 +227,12 @@ static XWindow xw;
 static XSelection xsel;
 static TermWindow win;
 
+/* sixel images, drawn by the cells that cover them */
+static struct {
+	Pixmap pm;
+	int col; /* leftmost column */
+} images[256];
+
 /* Font Ring Cache */
 enum {
 	FRC_NORMAL,
@@ -1501,7 +1507,7 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
 {
 	int charlen = len * ((base.mode & ATTR_WIDE) ? 2 : 1);
 	int winx = borderpx + x * win.cw, winy = borderpx + y * win.ch,
-	    width = charlen * win.cw;
+	    width = charlen * win.cw, id;
 	Color *fg, *bg, *temp, revfg, revbg, truefg, truebg;
 	XRenderColor colfg, colbg;
 	XRectangle r;
@@ -1615,6 +1621,11 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
 
 	if (base.mode & ATTR_BOXDRAW) {
 		drawboxes(winx, winy, width / len, win.ch, fg, bg, specs, len);
+	} else if (base.mode & ATTR_IMAGE) {
+		id = base.fg >> 16 & 0xff;
+		XCopyArea(xw.dpy, images[id].pm, xw.buf, dc.gc,
+				(x - images[id].col) * win.cw, (base.fg & 0xffff) * win.ch,
+				width, win.ch, winx, winy);
 	} else {
 		/* Render the glyphs. */
 		XftDrawGlyphFontSpec(xw.draw, fg, specs, len);
@@ -1831,6 +1842,83 @@ xximspot(int x, int y)
 	xw.ime.spot.y = borderpx + (y + 1) * win.ch;
 
 	XSetICValues(xw.ime.xic, XNPreeditAttributes, xw.ime.spotlist, NULL);
+}
+
+/*
+ * Decode a sixel string into an image: whole cells, no larger than the window.
+ * Returns its index, or -1 if the string isn't a sixel that starts with its
+ * size, as those of all the usual encoders but netpbm's do.
+ */
+int
+xsixel(char *s, int col, int *cols, int *rows)
+{
+	static uint32_t pal[1024];
+	uint a[5] = {0}, w, h, x = 0, y = 0, n = 1, c = 0, i, j;
+	uint32_t *px;
+	XImage *im;
+	char cmd, used[LEN(images)] = {0};
+	int id = -1;
+
+	if (!(s = strchr(s, 'q')) || sscanf(s, "q \"%*u;%*u;%u;%u", &w, &h) != 2)
+		return -1;
+
+	/* free the images that no cell shows any more, and take the place of one */
+	timagesused(used);
+	for (i = 0; i < LEN(images); i++)
+		if (!used[i]) {
+			if (images[i].pm)
+				XFreePixmap(xw.dpy, images[i].pm);
+			images[i].pm = None;
+			id = i;
+		}
+	if (id < 0)
+		return -1;
+
+	LIMIT(w, 1, win.tw);
+	LIMIT(h, 1, win.th);
+	w = (*cols = DIVCEIL(w, win.cw)) * win.cw;
+	h = (*rows = DIVCEIL(h, win.ch)) * win.ch;
+	px = xmalloc(w * h * sizeof(*px));
+	for (i = 0; i < w * h; i++)
+		px[i] = dc.col[defaultbg].pixel;
+
+	for (s++; (cmd = *s++);) {
+		for (i = 0; BETWEEN(*s, '0', '9'); s += *s == ';')
+			a[i++ % LEN(a)] = strtoul(s, &s, 10);
+		switch (cmd) {
+		case '#': /* use a color, after setting it if RGB percentages follow */
+			c = a[0] % LEN(pal);
+			if (i == 5)
+				for (pal[c] = 0xff, i = 2; i < 5; i++)
+					pal[c] = pal[c] << 8 | (a[i] * 255 + 50) / 100;
+			break;
+		case '!': /* repeat the next sixel */
+			n = a[0];
+			break;
+		case '-': /* next line */
+			y += 6;
+			/* FALLTHROUGH */
+		case '$': /* same line again, for the next color */
+			x = 0;
+			break;
+		default: /* a column of six pixels, the lowest bit on top */
+			if (!BETWEEN(cmd, '?', '~'))
+				break;
+			for (i = y, cmd -= '?'; cmd && i < h; cmd >>= 1, i++)
+				if (cmd & 1)
+					for (j = x; j < x + n && j < w; j++)
+						px[i * w + j] = pal[c];
+			x += n;
+			n = 1;
+		}
+	}
+
+	images[id].pm = XCreatePixmap(xw.dpy, xw.win, w, h, xw.depth);
+	images[id].col = col;
+	im = XCreateImage(xw.dpy, xw.vis, xw.depth, ZPixmap, 0, (char *)px, w, h, 32, 0);
+	XPutImage(xw.dpy, images[id].pm, dc.gc, im, 0, 0, 0, 0, w, h);
+	XDestroyImage(im); /* and px */
+	return id;
 }
 
 void

@@ -204,6 +204,7 @@ static void tsetattr(const int *, int);
 static void tsetchar(Rune, const Glyph *, int, int);
 static void tsetdirt(int, int);
 static void tsetscroll(int, int);
+static void tsixel(void);
 static void tswapscreen(void);
 static void tsetmode(int, int, const int *, int);
 static int twrite(const char *, int, int);
@@ -989,6 +990,21 @@ tattrset(int attr)
 	return 0;
 }
 
+/* mark the images that some cell, scrollback included, still shows */
+void
+timagesused(char *used)
+{
+	int i, j, x;
+	Line line;
+
+	for (i = 0; i < 2; i++)
+		for (j = 0; j < term.screen[i].size; j++)
+			if ((line = term.screen[i].buffer[j]))
+				for (x = 0; x < term.linelen; x++)
+					if (line[x].mode & ATTR_IMAGE)
+						used[line[x].fg >> 16 & 0xff] = 1;
+}
+
 void
 tsetdirt(int top, int bot)
 {
@@ -1062,8 +1078,8 @@ treset(void)
 		term.screen[i].cur = 0;
 		term.screen[i].off = 0;
 		for (j = 0; j < term.row; ++j) {
-			if (term.col != term.linelen)
-				term.screen[i].buffer[j] = xrealloc(term.screen[i].buffer[j], term.col * sizeof(Glyph));
+			/* may be NULL: after a reverse scroll, a taller window leaves gaps here */
+			term.screen[i].buffer[j] = xrealloc(term.screen[i].buffer[j], term.col * sizeof(Glyph));
 			clearline(term.screen[i].buffer[j], g, 0, term.col);
 		}
 		for (j = term.row; j < term.screen[i].size; ++j) {
@@ -2010,6 +2026,10 @@ strhandle(void)
 	};
 
 	term.esc &= ~(ESC_STR_END|ESC_STR);
+	if (strescseq.type == 'P') { /* DCS -- Device Control String */
+		tsixel();
+		return;
+	}
 	strparse();
 	par = (narg = strescseq.narg) ? atoi(strescseq.args[0]) : 0;
 
@@ -2102,7 +2122,6 @@ strhandle(void)
 	case 'k': /* old title set compatibility */
 		xsettitle(strescseq.args[0]);
 		return;
-	case 'P': /* DCS -- Device Control String */
 	case '_': /* APC -- Application Program Command */
 	case '^': /* PM -- Privacy Message */
 		return;
@@ -2131,6 +2150,27 @@ strparse(void)
 		if (c == '\0')
 			return;
 		*p++ = '\0';
+	}
+}
+
+/*
+ * Show a sixel image at the cursor. Each cell it covers holds its piece of it,
+ * so scrolling, clearing and overwriting work as they do for text.
+ */
+void
+tsixel(void)
+{
+	int id, cols, rows, x, y;
+
+	strescseq.buf[strescseq.len] = '\0';
+	if ((id = xsixel(strescseq.buf, term.c.x, &cols, &rows)) < 0)
+		return;
+	for (y = 0; y < rows; y++) {
+		if (y)
+			tnewline(0);
+		for (x = term.c.x; x < MIN(term.c.x + cols, term.col); x++)
+			tsetchar(' ', &(Glyph){ .mode = ATTR_IMAGE, .bg = defaultbg,
+					.fg = TRUECOLOR(id, 0, 0) | y }, x, term.c.y);
 	}
 }
 
@@ -2716,6 +2756,13 @@ twrite(const char *buf, int buflen, int show_ctrl)
 	}
 
 	for (n = 0; n < buflen; n += charsize) {
+		/* what tputc does to a string's plain characters: an image has 250000 */
+		if (term.esc & ESC_STR && BETWEEN(buf[n], ' ', '~') &&
+		    strescseq.len + 1 < strescseq.siz && !IS_SET(MODE_PRINT)) {
+			strescseq.buf[strescseq.len++] = buf[n];
+			charsize = 1;
+			continue;
+		}
 		if (IS_SET(MODE_UTF8)) {
 			/* process a complete utf8 char */
 			charsize = utf8decode(buf + n, &u, buflen - n);

@@ -7,6 +7,7 @@ set drawbox
 set mouse
 set period 1
 set hiddenfiles ".ssh:/home:lib32:lib64:lost+found:/run:/usr/sbin"
+set previewer ~/local/etc/lf/previewer
 
 # Commands
 cmd open &{{
@@ -92,3 +93,4 @@ map W $setsid -f $TERMINAL >/dev/null 2>&1
 map Y $printf "'%s' " $fx | xclip -sel c
 map t $nsxiv -t "`pwd`" # opens thumbnail mode
 nmap <esc> cd /srv/media/tv
+source ~/local/etc/lf/shortcutrc # bookmarks, made by the shortcuts script

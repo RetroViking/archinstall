@@ -3,21 +3,22 @@
 set -f
 exec 2>/dev/null
 
-w=$2 h=$3 x=$4 y=$5
+w=$2 h=$3
 
 # Text previews are indented two spaces (lf stopped doing it in r38), with builtins only:
 # lf closes the pipe after a screenful, so the loop never reads further.
 pad() { while IFS= read -r l || test "$l"; do printf '  %s\n' "$l"; done; }
 
+# Exits if chafa can show the file, else goes on to the next command. Probing the terminal
+# would eat lf's keys, and without --polite lf shows chafa's cursor escape as a line of text.
+# Half the default dithering leaves less grain.
 draw() {
-	printf '{"action":"add","identifier":"preview","x":%d,"y":%d,"width":%d,"height":%d,"scaler":"contain","path":"%s"}\n' \
-		"$x" "$y" "$w" "$h" "$1" >"$FIFO_UEBERZUG"
-	exit 1
+	chafa -f sixel --view-size ${w}x$h --dither-intensity .5 --animate off --probe off --polite on "$1" && exit
 }
 
 case $1 in
-	*.jpg|*.jpeg|*.png|*.bmp|*.webp|*.gif|\
-	*.JPG|*.JPEG|*.PNG|*.BMP|*.WEBP|*.GIF)
+	*.jpg|*.jpeg|*.png|*.avif|*.webp|*.gif|\
+	*.JPG|*.JPEG|*.PNG|*.AVIF|*.WEBP|*.GIF)
 	draw "$1" ;;
 	*.txt|*.md|*.conf|*.cfg|*.ini|*.sh|*.c|*.h|*.py|*.lua|*.json|*.xml|\
 	*.yml|*.yaml|*.toml|*.csv|*.html|*.css|*.js|*.diff|*.patch|*.vim|*.tex)
@@ -31,13 +32,13 @@ c() { IFS=/; set -- $file; IFS=_; CACHE="$XDG_CACHE_HOME/lf/$*"; unset IFS; }
 # A thumbnail gets the mtime of its file, so a file replaced by one with an older
 # mtime, as mv and cp -p leave it, is rebuilt too: only an equal mtime is fresh.
 thumb() {
-	test "$file" -nt "$CACHE.jpg" -o "$file" -ot "$CACHE.jpg" && "$@" && touch -r "$file" "$CACHE.jpg"
+	test "$file" -nt "$CACHE.jpg" -o "$file" -ot "$CACHE.jpg" &&
+		mkdir -p "$XDG_CACHE_HOME/lf" && "$@" && touch -r "$file" "$CACHE.jpg"
 	draw "$CACHE.jpg"
 }
 
 case `file -Lb --mime-type -- "$1"` in
-	image/avif|image/x-xcf|image/svg+xml) c; thumb magick "$1[0]" "$CACHE.jpg" ;;
-	image/*) draw "$1" ;;
+	image/*) draw "$1"; c; thumb magick "$1[0]" "$CACHE.jpg" ;;
 	text/troff) COLUMNS=$((w - 2)) man "$1" | pad; exit ;;
 	text/*|*/xml|application/*json) pad <"$1"; exit ;;
 	audio/*|application/octet-stream) mediainfo "$1" | pad && exit ;;

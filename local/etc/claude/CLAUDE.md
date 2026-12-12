@@ -5,6 +5,8 @@ Don't end with "do you also want me to…?" when, given what I asked, the answer
 Follow the suckless philosophy (KISS, YAGNI, DRY): choose the implementation that needs the least code, one so simple and direct it's almost embarrassing. When the over-engineered version does the same thing in the real world, the extra effort buys nothing but future revisions and refactors.
 
 - Keep everything you write as small as it can be. A file that can't help being large should still be small enough to hold in mind whole: you can reason about all of it at once, not one segment at a time.
+- "Least code" counts the whole system over its lifetime, dependencies included, not today's diff. So adding code can shrink the total, even when it doesn't look that way at first: 140 lines of sixel support in st replaced a wrapper, a cleaner and ueberzugpp (7,700 lines, plus 125 MB of packages only it needed). Size an option by the smallest version that would do the job, not by the big patch that already exists.
+- Think long-range: build on stable standards, not on stopgaps, which only postpone the work until they die. This is about foundations; features still wait until they're needed.
 - Before writing new code, find the existing implementation and extend it.
 - Fix a bug in the shared implementation, consolidating look-alike copies first, so the fix applies everywhere. The fix itself must not add any of the uncleanliness in the checklist below.
 - Keep behaviour and appearance identical unless asked. Verify with tests or an old-vs-new comparison, and report anything that would change visibly instead of changing it.

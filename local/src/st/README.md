@@ -10,7 +10,8 @@ key bindings are in `config.h`; `man ./st.1` lists the shortcuts.
   or the mouse wheel. In full-screen programs (less, vim) the wheel scrolls the
   program instead.
   Fixed here: widening the window while a full-screen program runs no longer fills the new
-  columns of the shell's screen with that program's colors.
+  columns of the shell's screen with that program's colors, and `reset` no longer crashes
+  st after a reverse scroll followed by a taller window.
 - [externalpipe](https://st.suckless.org/patches/externalpipe/), piping the whole
   scrollback to two scripts installed alongside st:
   - `st-urlhandler`: <kbd>alt+l</kbd> opens and <kbd>alt+y</kbd> copies a URL, newest first.
@@ -23,6 +24,10 @@ key bindings are in `config.h`; `man ./st.1` lists the shortcuts.
   font lacks.
 - [alpha](https://st.suckless.org/patches/alpha/): background opacity, changed with
   <kbd>alt+s/a</kbd>. Only visible with a compositor such as `picom`.
+- Sixel images, written for this st (`tsixel` in `st.c`, `xsixel` in `x.c`): `chafa picture.jpg`
+  prints the picture, and lf's previews are sixels. An image is stored in the cells it covers,
+  so it scrolls, clears and gets overwritten like text. Left out: images that don't start
+  with their size (of the usual encoders, only netpbm's `ppmtosixel`) and HLS colors.
 - The window class is `St` (instance `st`), which dwm's rules match.
 
 The 16 colors are st's defaults (the xterm palette).
@@ -30,7 +35,7 @@ The 16 colors are st's defaults (the xterm palette).
 ## Installation
 
 Needs the X11, Xft and fontconfig headers; the scripts need `dmenu`, `xclip` and
-`xdg-open`.
+`xdg-open`. To see an image, use a program that encodes sixels, like `chafa`.
 
 ```sh
 make

@@ -11,7 +11,8 @@ Licensed under the [GPLv3](LICENSE).
 - Settings for:
 	- vim/nvim (text editor)
 	- zsh (shell)
-	- lf (file manager)
+	- lf (file manager; its image previews need a terminal that shows sixels, like
+	  the st here)
 	- mpd/ncmpcpp (music)
 	- nsxiv (image/gif viewer)
 	- mpv (video player)

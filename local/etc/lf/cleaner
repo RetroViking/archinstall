@@ -1,2 +1,0 @@
-#! /bin/sh
-printf '{"action":"remove","identifier":"preview"}\n' >"$FIFO_UEBERZUG"

@@ -184,6 +184,7 @@ bluetui
 bluez
 bluez-utils
 brightnessctl
+chafa
 deno
 dosfstools
 dunst
@@ -234,7 +235,6 @@ tesseract-data-eng
 transmission-cli
 ttf-dejavu
 ttf-nerd-fonts-symbols
-ueberzugpp
 unclutter
 vulkan-intel
 wireplumber
@@ -289,8 +289,7 @@ echo 'Section "InputClass"
         Option "Tapping" "on"
 EndSection' >/etc/X11/xorg.conf.d/40-libinput.conf
 
-echo "e  $DOTS/var/cache/lf/ - - - 7d
-e  $DOTS/var/cache/ueberzugpp/ - - - 7d" >/etc/tmpfiles.d/cleanup-previews.conf
+echo "e  $DOTS/var/cache/lf/ - - - 7d" >/etc/tmpfiles.d/cleanup-previews.conf
 
 sudo -u "$name" mkdir -p "$DOTS/var/cache/zsh" "$DOTS/var/state/zsh" "$DOTS/share/mpd/playlists"
 

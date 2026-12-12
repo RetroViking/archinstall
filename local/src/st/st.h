@@ -35,6 +35,7 @@ enum glyph_attribute {
 	ATTR_WIDE       = 1 << 9,
 	ATTR_WDUMMY     = 1 << 10,
 	ATTR_BOXDRAW    = 1 << 11,
+	ATTR_IMAGE      = 1 << 12, /* fg: TRUECOLOR(image, 0, 0) | row of the image */
 	ATTR_BOLD_FAINT = ATTR_BOLD | ATTR_FAINT,
 };
 
@@ -92,6 +93,7 @@ void sendbreak(const Arg *);
 void toggleprinter(const Arg *);
 
 int tattrset(int);
+void timagesused(char *);
 int tisaltscr(void);
 void tnew(int, int);
 void tresize(int, int);
