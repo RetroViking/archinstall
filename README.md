@@ -12,7 +12,8 @@ Licensed under the [GPLv3](LICENSE).
 	- vim/nvim (text editor)
 	- zsh (shell)
 	- lf (file manager; its image previews need a terminal that shows sixels, like
-	  the st here)
+	  the st here). `L` reads a file in less, where `l` opens it in nvim. The icons
+	  file holds the icons and the colors; its first lines explain how
 	- mpd/ncmpcpp (music)
 	- nsxiv (image/gif viewer)
 	- mpv (video player)

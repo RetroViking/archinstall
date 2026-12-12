@@ -82,6 +82,7 @@ map C %printf '%s\n' "$fx" | sendto cp
 map M %printf '%s\n' "$fx" | sendto mv
 map <c-s> set hidden!
 map ` !true
+map L $less -R $fx # read without editing; l opens
 map x $$f
 map X !$f
 nmap i visual

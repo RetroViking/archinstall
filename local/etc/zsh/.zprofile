@@ -34,6 +34,7 @@ _JAVA_OPTIONS=-Djava.util.prefs.userRoot=$XDG_CONFIG_HOME/java
 : Other program settings:
 TS_SLOTS=3
 FZF_DEFAULT_OPTS='--layout=reverse --height 40%'
+LF_COLORS=`awk '$3 ~ /^..;..$/ { printf "%s=%s:", $1, $3 }' $XDG_CONFIG_HOME/lf/icons` # see the top of that file
 MOZ_USE_XINPUT2=1			# Mozilla smooth scrolling/touchpads.
 _JAVA_AWT_WM_NONREPARENTING=1		# Fix for Java applications in dwm
 #wmname LG3D				# Older fix (pacman -S wmname) if Java windows stay blank

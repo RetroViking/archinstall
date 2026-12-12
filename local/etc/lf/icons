@@ -1,357 +1,660 @@
 # vim:ft=conf
+#
+# pattern  icon  color
+#
+# lf gives the color to the icon only. LF_COLORS in .zprofile, made from this file at login,
+# gives the short colors (00;35) to the file name too; the long ones stay on the icon.
+# Without a color, the icon takes the name's.
+# File types win over names, and names over extensions. Names match whole and by case,
+# extensions in any case. The NAME.* patterns of lf's manual never match (r42).
+# The icons need a Nerd Font.
 
-# These examples require Nerd Fonts or a compatible font to be used.
-# See https://www.nerdfonts.com for more information.
+# file types
+ln                       01;36
+or                       31;01
+di                       01;33
+tw                       00;34
+ow                       00;34
+st                       01;34
+pi                     󰟥  00;33
+so                       01;35
+bd                       33;01
+cd                       33;01
+su                       01;32
+sg                       01;32
+ex                       01;32
+fi                     
 
-# default values from lf (with matching order)
-# ln      l       # LINK
-# or      l       # ORPHAN
-# tw      t       # STICKY_OTHER_WRITABLE
-# ow      d       # OTHER_WRITABLE
-# st      t       # STICKY
-# di      d       # DIR
-# pi      p       # FIFO
-# so      s       # SOCK
-# bd      b       # BLK
-# cd      c       # CHR
-# su      u       # SETUID
-# sg      g       # SETGID
-# ex      x       # EXEC
-# fi      -       # FILE
+# folders by name
+~                      
+music/                 
+Music/                 
+videos/                
+Videos/                
+movies/                
+Movies/                
+tv/                    
+pictures/              
+Pictures/              
+screenshots/           
+Screenshots/           
+DCIM/                  
+Camera/                
+documents/             
+Documents/             
+doc/                   
+docs/                  
+downloads/             
+Downloads/             
+Download/              
+torrents/              
+books/                 
+man/                   
+notes/                 
+wiki/                  
+vimwiki/               
+projects/              
+Desktop/               
+applications/          
+templates/             
+Templates/             
+public/                
+Public/                
+phone/                 󰄜
+android/               
+Android/               
+mnt/                   
+media/                 
+Trash/                 
+.Trash-1000/           
+backup/                
+backups/               
+.git/                  
+.github/               
+etc/                   
+.config/               
+config/                
+.ssh/                  
+.gnupg/                
+gnupg/                 
+password-store/        
+bin/                   
+src/                   
+lib/                   
+systemd/               
+boot/                  
+dev/                   
+proc/                  
+sys/                   
+tmp/                   
+cache/                 
+.cache/                
+log/                   
+logs/                  
+fonts/                 
+test/                  
+tests/                 
+node_modules/          
 
-# file types (with matching order)
-ln             # LINK
-or             # ORPHAN
-tw      t       # STICKY_OTHER_WRITABLE
-ow             # OTHER_WRITABLE
-st      t       # STICKY
-di             # DIR
-pi      p       # FIFO
-so      s       # SOCK
-bd      b       # BLK
-cd      c       # CHR
-su      u       # SETUID
-sg      g       # SETGID
-ex             # EXEC
-fi             # FILE
+# files by name
+*README                  38;2;203;203;65
+*README.md               38;2;203;203;65
+*README.txt              38;2;203;203;65
+*README.rst              38;2;203;203;65
+*readme.md               38;2;203;203;65
+*readme.txt              38;2;203;203;65
+*LICENSE                 38;2;203;203;65
+*LICENSE.md              38;2;203;203;65
+*LICENSE.txt             38;2;203;203;65
+*license                 38;2;203;203;65
+*COPYING                 38;2;203;203;65
+*NEWS                    38;2;149;157;165
+*ChangeLog               38;2;149;157;165
+*CHANGELOG               38;2;149;157;165
+*CHANGELOG.md            38;2;149;157;165
+*AUTHORS                 38;2;149;157;165
+*TODO                    38;2;149;157;165
+*TODO.md                 38;2;149;157;165
+*Makefile                38;2;109;128;134
+*makefile                38;2;109;128;134
+*GNUmakefile             38;2;109;128;134
+*config                  38;2;109;128;134
+*CMakeLists.txt          38;2;81;154;186
+*PKGBUILD                38;2;81;154;186
+*Dockerfile              38;2;81;154;186
+*docker-compose.yml      38;2;81;154;186
+*docker-compose.yaml     38;2;81;154;186
+*compose.yml             38;2;81;154;186
+*compose.yaml            38;2;81;154;186
+*Rakefile                38;2;204;62;68
+*Gemfile                 38;2;204;62;68
+*config.ru               38;2;204;62;68
+*vimrc                   38;2;141;193;73
 
-# file extensions (vim-devicons)
-*.styl          
-*.sass          
-*.scss          
-*.htm           
-*.html          
-*.slim          
-*.haml          
-*.ejs           
-*.css           
-*.less          
-*.md            
-*.mdx           
-*.markdown      
-*.rmd           
-*.json          
-*.webmanifest   
-*.js            
-*.mjs           
-*.jsx           
-*.rb            
-*.gemspec       
-*.rake          
-*.php           
-*.py            
-*.pyc           
-*.pyo           
-*.pyd           
-*.coffee        
-*.mustache      
-*.hbs           
-*.conf          
-*.ini           
-*.yml           
-*.yaml          
-*.toml          
-*.bat           
-*.mk            
-*.jpg           
-*.jpeg          
-*.bmp           
-*.png           
-*.webp          
-*.gif           
-*.ico           
-*.twig          
-*.cpp           
-*.c++           
-*.cxx           
-*.cc            
-*.cp            
-*.c             
-*.cs            󰌛
-*.h             
-*.hh            
-*.hpp           
-*.hxx           
-*.hs            
-*.lhs           
-*.nix           
-*.lua           
-*.java          
-*.sh            
-*.fish          
-*.bash          
-*.zsh           
-*.ksh           
-*.csh           
-*.awk           
-*.ps1           
-*.ml            λ
-*.mli           λ
-*.diff          
-*.db            
-*.sql           
-*.dump          
-*.clj           
-*.cljc          
-*.cljs          
-*.edn           
-*.scala         
-*.go            
-*.dart          
-*.xul           
-*.sln           
-*.suo           
-*.pl            
-*.pm            
-*.t             
-*.rss           
-'*.f#'          
-*.fsscript      
-*.fsx           
-*.fs            
-*.fsi           
-*.rs            
-*.rlib          
-*.d             
-*.erl           
-*.hrl           
-*.ex            
-*.exs           
-*.eex           
-*.leex          
-*.heex          
-*.vim           
-*.ai            
-*.psd           
-*.psb           
-*.ts            
-*.tsx           
-*.jl            
-*.pp            
-*.vue           
-*.elm           
-*.swift         
-*.xcplayground  
-*.tex           󰙩
-*.r             󰟔
-*.rproj         󰗆
-*.sol           󰡪
-*.pem           
+# images
+*.jpg                    00;35
+*.jpeg                   00;35
+*.jfif                   00;35
+*.mjpg                   00;35
+*.mjpeg                  00;35
+*.png                    00;35
+*.gif                    00;35
+*.webp                   00;35
+*.avif                   00;35
+*.heic                   00;35
+*.heif                   00;35
+*.jxl                    00;35
+*.bmp                    00;35
+*.ico                    00;35
+*.pbm                    00;35
+*.pgm                    00;35
+*.ppm                    00;35
+*.tga                    00;35
+*.xbm                    00;35
+*.xpm                    00;35
+*.tif                    00;35
+*.tiff                   00;35
+*.svg                    00;35
+*.svgz                   00;35
+*.mng                    00;35
+*.pcx                    00;35
+*.xwd                    00;35
+*.yuv                    00;35
+*.cgm                    00;35
+*.emf                    00;35
+*.flc                    00;35
+*.fli                    00;35
+*.gl                     00;35
+*.dl                     00;35
+*.dng                    00;35
+*.cr2                    00;35
+*.nef                    00;35
+*.arw                    00;35
+*.xcf                    00;35
+*.kra                    00;35
+*.psd                    38;2;81;154;186
+*.psb                    38;2;81;154;186
+*.ai                     38;2;203;203;65
 
-# file names (vim-devicons) (case-insensitive not supported in lf)
-*gruntfile.coffee       
-*gruntfile.js           
-*gruntfile.ls           
-*gulpfile.coffee        
-*gulpfile.js            
-*gulpfile.ls            
-*mix.lock               
-*dropbox                
-*.ds_store              
-*.gitconfig             
-*.gitignore             
-*.gitattributes         
-*.gitlab-ci.yml         
-*.bashrc                
-*.zshrc                 
-*.zshenv                
-*.zprofile              
-*.vimrc                 
-*.gvimrc                
-*_vimrc                 
-*_gvimrc                
-*.bashprofile           
-*favicon.ico            
-*license                
-*node_modules           
-*react.jsx              
-*procfile               
-*dockerfile             
-*docker-compose.yml     
-*rakefile               
-*config.ru              
-*gemfile                
-*makefile               
-*cmakelists.txt         
-*robots.txt             󰚩
+# video
+*.mp4                    00;35
+*.m4v                    00;35
+*.mp4v                   00;35
+*.mkv                    00;35
+*.webm                   00;35
+*.mov                    00;35
+*.mpg                    00;35
+*.mpeg                   00;35
+*.m2v                    00;35
+*.m2ts                   00;35
+*.ogm                    00;35
+*.ogv                    00;35
+*.ogx                    00;35
+*.avi                    00;35
+*.wmv                    00;35
+*.asf                    00;35
+*.flv                    00;35
+*.vob                    00;35
+*.qt                     00;35
+*.rm                     00;35
+*.rmvb                   00;35
+*.nuv                    00;35
+*.3gp                    00;35
 
-# file names (case-sensitive adaptations)
-*Gruntfile.coffee       
-*Gruntfile.js           
-*Gruntfile.ls           
-*Gulpfile.coffee        
-*Gulpfile.js            
-*Gulpfile.ls            
-*Dropbox                
-*.DS_Store              
-*LICENSE                
-*React.jsx              
-*Procfile               
-*Dockerfile             
-*Docker-compose.yml     
-*Rakefile               
-*Gemfile                
-*Makefile               
-*CMakeLists.txt         
+# audio
+*.mp3                    00;32
+*.flac                   00;32
+*.m4a                    00;32
+*.m4b                    00;32
+*.aac                    00;32
+*.ogg                    00;32
+*.oga                    00;32
+*.opus                   00;32
+*.wav                    00;32
+*.au                     00;32
+*.aif                    00;32
+*.aiff                   00;32
+*.ape                    00;32
+*.wv                     00;32
+*.wma                    00;32
+*.mpc                    00;32
+*.mka                    00;32
+*.ac3                    00;32
+*.dts                    00;32
+*.ra                     00;32
+*.spx                    00;32
+*.mid                    00;32
+*.midi                   00;32
+*.it                     00;32
+*.xspf                 󰲸  00;32
+*.m3u                  󰲸  00;32
+*.m3u8                 󰲸  00;32
+*.pls                  󰲸  00;32
+*.cue                  󰲸  00;32
+*.srt                    38;2;203;203;65
+*.ass                    38;2;203;203;65
+*.ssa                    38;2;203;203;65
+*.vtt                    38;2;203;203;65
+*.sub                    38;2;203;203;65
+*.lrc                    38;2;203;203;65
 
-# file patterns (vim-devicons) (patterns not supported in lf)
-# .*jquery.*\.js$         
-# .*angular.*\.js$        
-# .*backbone.*\.js$       
-# .*require.*\.js$        
-# .*materialize.*\.js$    
-# .*materialize.*\.css$   
-# .*mootools.*\.js$       
-# .*vimrc.*               
-# Vagrantfile$            
+# archives and packages
+*.tar                    01;31
+*.tgz                    01;31
+*.taz                    01;31
+*.tbz                    01;31
+*.tbz2                   01;31
+*.tlz                    01;31
+*.txz                    01;31
+*.tzo                    01;31
+*.tzst                   01;31
+*.tz                     01;31
+*.t7z                    01;31
+*.gz                     01;31
+*.bz                     01;31
+*.bz2                    01;31
+*.xz                     01;31
+*.zst                    01;31
+*.z                      01;31
+*.lz                     01;31
+*.lz4                    01;31
+*.lzma                   01;31
+*.lzo                    01;31
+*.lzh                    01;31
+*.lha                    01;31
+*.lrz                    01;31
+*.dz                     01;31
+*.rz                     01;31
+*.zip                    01;31
+*.rar                    01;31
+*.7z                     01;31
+*.arc                    01;31
+*.arj                    01;31
+*.ace                    01;31
+*.alz                    01;31
+*.zoo                    01;31
+*.cpio                   01;31
+*.cab                    01;31
+*.wim                    01;31
+*.swm                    01;31
+*.dwm                    01;31
+*.esd                    01;31
+*.sar                    01;31
+*.jar                    01;31
+*.war                    01;31
+*.ear                    01;31
+*.deb                    01;31
+*.rpm                    01;31
+*.appimage               01;31
+*.flatpak                01;31
+*.snap                   01;31
+*.whl                    01;31
+*.egg                    01;31
+*.gem                    01;31
+*.crate                  01;31
+*.crx                    01;31
+*.xpi                    01;31
+*.pack                   01;31
+*.apk                    01;31
+*.xapk                   01;31
+*.iso                    01;31
+*.img                    01;31
+*.qcow2                  01;31
+*.vdi                    01;31
+*.vmdk                   01;31
 
-# file patterns (file name adaptations)
-*jquery.min.js          
-*angular.min.js         
-*backbone.min.js        
-*require.min.js         
-*materialize.min.js     
-*materialize.min.css    
-*mootools.min.js        
-*vimrc                  
-Vagrantfile             
+# documents
+*.pdf                    38;2;204;62;68
+*.ps                     38;2;204;62;68
+*.eps                    38;2;204;62;68
+*.djvu                   38;2;204;62;68
+*.epub                   38;2;227;121;51
+*.mobi                   38;2;227;121;51
+*.azw                    38;2;227;121;51
+*.azw3                   38;2;227;121;51
+*.fb2                    38;2;227;121;51
+*.cbz                    38;2;227;121;51
+*.cbr                    38;2;227;121;51
+*.chm                    38;2;227;121;51
+*.doc                    38;2;81;154;186
+*.docx                   38;2;81;154;186
+*.odt                    38;2;81;154;186
+*.ott                    38;2;81;154;186
+*.rtf                    38;2;81;154;186
+*.xls                    38;2;141;193;73
+*.xlsx                   38;2;141;193;73
+*.ods                    38;2;141;193;73
+*.csv                    38;2;141;193;73
+*.tsv                    38;2;141;193;73
+*.ppt                  󰐨  38;2;227;121;51
+*.pptx                 󰐨  38;2;227;121;51
+*.odp                  󰐨  38;2;227;121;51
+*.md                     38;2;81;154;186
+*.mdx                    38;2;81;154;186
+*.markdown               38;2;81;154;186
+*.rmd                    38;2;81;154;186
+*.txt                    38;2;149;157;165
+*.nfo                    38;2;149;157;165
+*.rst                    38;2;149;157;165
+*.adoc                   38;2;149;157;165
+*.org                    38;2;141;193;73
+*.tex                  󰙩  38;2;141;193;73
+*.sty                  󰙩  38;2;141;193;73
+*.cls                  󰙩  38;2;141;193;73
+*.bib                  󰙩  38;2;141;193;73
+*.typ                    38;2;81;154;186
+*.log                    38;2;149;157;165
+*.ttf                    38;2;149;157;165
+*.otf                    38;2;149;157;165
+*.ttc                    38;2;149;157;165
+*.woff                   38;2;149;157;165
+*.woff2                  38;2;149;157;165
+*.eot                    38;2;149;157;165
+*.psf                    38;2;149;157;165
+*.psfu                   38;2;149;157;165
+*.pfb                    38;2;149;157;165
+*.pfa                    38;2;149;157;165
+*.afm                    38;2;149;157;165
+*.eml                    38;2;149;157;165
+*.mbox                   38;2;149;157;165
+*.msg                    38;2;149;157;165
+*.ics                    38;2;149;157;165
+*.vcf                    38;2;149;157;165
+*.url                    38;2;81;154;186
+*.lnk                    38;2;81;154;186
+*.torrent                38;2;204;62;68
+*.fastresume             38;2;204;62;68
 
-# archives or compressed (extensions from dircolors defaults)
-*.tar   
-*.tgz   
-*.arc   
-*.arj   
-*.taz   
-*.lha   
-*.lz4   
-*.lzh   
-*.lzma  
-*.tlz   
-*.txz   
-*.tzo   
-*.t7z   
-*.zip   
-*.z     
-*.dz    
-*.gz    
-*.lrz   
-*.lz    
-*.lzo   
-*.xz    
-*.zst   
-*.tzst  
-*.bz2   
-*.bz    
-*.tbz   
-*.tbz2  
-*.tz    
-*.deb   
-*.rpm   
-*.jar   
-*.war   
-*.ear   
-*.sar   
-*.rar   
-*.alz   
-*.ace   
-*.zoo   
-*.cpio  
-*.7z    
-*.rz    
-*.cab   
-*.wim   
-*.swm   
-*.dwm   
-*.esd   
+# data
+*.xml                    38;2;227;121;51
+*.xsd                    38;2;227;121;51
+*.xsl                    38;2;227;121;51
+*.xslt                   38;2;227;121;51
+*.dtd                    38;2;227;121;51
+*.rdf                    38;2;227;121;51
+*.ttl                    38;2;227;121;51
+*.plist                  38;2;227;121;51
+*.opf                    38;2;227;121;51
+*.json                   38;2;149;157;165
+*.jsonl                  38;2;149;157;165
+*.json5                  38;2;149;157;165
+*.jsonc                  38;2;149;157;165
+*.geojson                38;2;149;157;165
+*.webmanifest            38;2;149;157;165
+*.map                    38;2;149;157;165
+*.db                     38;2;149;157;165
+*.dump                   38;2;149;157;165
+*.db3                    38;2;149;157;165
+*.db-wal                 38;2;149;157;165
+*.db-shm                 38;2;149;157;165
+*.sql                    38;2;149;157;165
+*.sqlite                 38;2;149;157;165
+*.sqlite3                38;2;149;157;165
+*.sqlite-wal             38;2;149;157;165
+*.sqlite-shm             38;2;149;157;165
+*.ipynb                  38;2;227;121;51
+*.rss                    38;2;227;121;51
+*.atom                   38;2;227;121;51
+*.opml                   38;2;227;121;51
+*.po                   󰗊  38;2;149;157;165
+*.pot                  󰗊  38;2;149;157;165
+*.mo                   󰗊  38;2;149;157;165
+*.qm                   󰗊  38;2;149;157;165
 
-# image formats (extensions from dircolors defaults)
-*.jpg   
-*.jpeg  
-*.mjpg  
-*.mjpeg 
-*.gif   
-*.bmp   
-*.pbm   
-*.pgm   
-*.ppm   
-*.tga   
-*.xbm   
-*.xpm   
-*.tif   
-*.tiff  
-*.png   
-*.svg   
-*.svgz  
-*.mng   
-*.pcx   
-*.mov   
-*.mpg   
-*.mpeg  
-*.m2v   
-*.mkv   
-*.webm  
-*.ogm   
-*.mp4   
-*.m4v   
-*.mp4v  
-*.vob   
-*.qt    
-*.nuv   
-*.wmv   
-*.asf   
-*.rm    
-*.rmvb  
-*.flc   
-*.avi   
-*.fli   
-*.flv   
-*.gl    
-*.dl    
-*.xcf   
-*.xwd   
-*.yuv   
-*.cgm   
-*.emf   
-*.ogv   
-*.ogx   
+# configuration
+*.conf                   38;2;109;128;134
+*.pc                     38;2;109;128;134
+*.cfg                    38;2;109;128;134
+*.cnf                    38;2;109;128;134
+*.ini                    38;2;109;128;134
+*.rc                     38;2;109;128;134
+*.properties             38;2;109;128;134
+*.env                    38;2;109;128;134
+*.yml                    38;2;109;128;134
+*.yaml                   38;2;109;128;134
+*.toml                   38;2;109;128;134
+*.mk                     38;2;109;128;134
+*.ds_store               38;2;109;128;134
+*.rules                  38;2;109;128;134
+*.hook                   38;2;109;128;134
+*.policy                 38;2;109;128;134
+*.preset                 38;2;109;128;134
+*.hwdb                   38;2;109;128;134
+*.theme                  38;2;109;128;134
+*.install                38;2;109;128;134
+*.template               38;2;109;128;134
+*.desktop                38;2;149;157;165
+*.service                38;2;109;128;134
+*.socket                 38;2;109;128;134
+*.timer                  38;2;109;128;134
+*.target                 38;2;109;128;134
+*.mount                  38;2;109;128;134
+*.automount              38;2;109;128;134
+*.path                   38;2;109;128;134
+*.slice                  38;2;109;128;134
+*.network                38;2;109;128;134
+*.gitconfig              38;2;109;128;134
+*.gitignore              38;2;109;128;134
+*.gitattributes          38;2;109;128;134
+*.gitmodules             38;2;109;128;134
+*.bashrc                 38;2;109;128;134
+*.bash_profile           38;2;109;128;134
+*.bash_logout            38;2;109;128;134
+*.profile                38;2;109;128;134
+*.zshrc                  38;2;109;128;134
+*.zshenv                 38;2;109;128;134
+*.zprofile               38;2;109;128;134
+*.inputrc                38;2;109;128;134
+*inputrc                 38;2;109;128;134
+*xinitrc                 38;2;109;128;134
+*xresources              38;2;109;128;134
+*lfrc                    38;2;109;128;134
+*.vimrc                  38;2;141;193;73
+*.gvimrc                 38;2;141;193;73
+*.gitlab-ci.yml          38;2;227;121;51
+*.SRCINFO                38;2;81;154;186
 
-# audio formats (extensions from dircolors defaults)
-*.aac   
-*.au    
-*.flac  
-*.m4a   
-*.mid   
-*.midi  
-*.mka   
-*.mp3   
-*.mpc   
-*.ogg   
-*.ra    
-*.wav   
-*.oga   
-*.opus  
-*.spx   
-*.xspf  
+# keys, signatures and checksums
+*.pem                  󰄤  38;2;227;121;51
+*.crt                  󰄤  38;2;227;121;51
+*.cer                  󰄤  38;2;227;121;51
+*.der                  󰄤  38;2;227;121;51
+*.csr                  󰄤  38;2;227;121;51
+*.key                    38;2;227;121;51
+*.p12                    38;2;227;121;51
+*.pfx                    38;2;227;121;51
+*.jks                    38;2;227;121;51
+*.keystore               38;2;227;121;51
+*.kbx                    38;2;227;121;51
+*.kdbx                   38;2;227;121;51
+*.gpg                    38;2;227;121;51
+*.pgp                    38;2;227;121;51
+*.age                    38;2;227;121;51
+*.ovpn                   38;2;227;121;51
+*.sig                    38;2;149;157;165
+*.asc                    38;2;149;157;165
+*.sign                   38;2;149;157;165
+*.pub                    38;2;149;157;165
+*.md5                    38;2;149;157;165
+*.sha1                   38;2;149;157;165
+*.sha256                 38;2;149;157;165
+*.sha512                 38;2;149;157;165
+*.sfv                    38;2;149;157;165
 
-# other formats
-*.pdf   
+# temporary and backup files
+*.bak                    00;90
+*.old                    00;90
+*.orig                   00;90
+*.rej                    00;90
+*.tmp                    00;90
+*.swp                    00;90
+*.pacnew                 00;90
+*.pacsave                00;90
+*.part                   00;90
+*.crdownload             00;90
+*.aria2                  00;90
+*.ytdl                   00;90
+*.!qb                    00;90
+*.lock                   00;90
+*.pid                    00;90
+
+# binaries
+*.bin                    38;2;149;157;165
+*.dat                    38;2;149;157;165
+*.o                      38;2;149;157;165
+*.a                      38;2;149;157;165
+*.so                     38;2;149;157;165
+*.ko                     38;2;149;157;165
+*.la                     38;2;149;157;165
+*.dll                    38;2;149;157;165
+*.elc                    38;2;149;157;165
+*.wasm                   38;2;149;157;165
+*.efi                    38;2;149;157;165
+*.hex                    38;2;149;157;165
+*.pyc                    38;2;149;157;165
+*.pyo                    38;2;149;157;165
+*.pyd                    38;2;149;157;165
+*.class                  38;2;149;157;165
+*.rlib                   38;2;149;157;165
+*.pak                    38;2;149;157;165
+*.dmp                    38;2;149;157;165
+*.exe                    38;2;81;154;186
+*.msi                    38;2;81;154;186
+*.stl                    38;2;149;157;165
+*.obj                    38;2;149;157;165
+*.glb                    38;2;149;157;165
+*.dwg                    38;2;149;157;165
+*.dxf                    38;2;149;157;165
+*.3mf                    38;2;149;157;165
+*.gcode                  38;2;149;157;165
+*.blend                  38;2;227;121;51
+*.scad                   38;2;203;203;65
+
+# code
+*.sh                     38;2;137;224;81
+*.bash                   38;2;137;224;81
+*.zsh                    38;2;137;224;81
+*.fish                   38;2;137;224;81
+*.ksh                    38;2;137;224;81
+*.csh                    38;2;137;224;81
+*.awk                    38;2;137;224;81
+*.sed                    38;2;137;224;81
+*.ps1                    38;2;81;154;186
+*.bat                    38;2;149;157;165
+*.cmd                    38;2;149;157;165
+*.c                      38;2;81;154;186
+*.cpp                    38;2;81;154;186
+*.cxx                    38;2;81;154;186
+*.cc                     38;2;81;154;186
+*.cp                     38;2;81;154;186
+*.c++                    38;2;81;154;186
+*.h                      38;2;160;116;196
+*.hh                     38;2;160;116;196
+*.hpp                    38;2;160;116;196
+*.hxx                    38;2;160;116;196
+*.cs                   󰌛  38;2;141;193;73
+*.s                      38;2;149;157;165
+*.asm                    38;2;149;157;165
+*.rs                     38;2;227;121;51
+*.go                     38;2;81;154;186
+*.zig                    38;2;227;121;51
+*.nim                    38;2;203;203;65
+*.d                      38;2;204;62;68
+*.py                     38;2;81;154;186
+*.pyi                    38;2;81;154;186
+*.pyx                    38;2;81;154;186
+*.pxd                    38;2;81;154;186
+*.rb                     38;2;204;62;68
+*.gemspec                38;2;204;62;68
+*.rake                   38;2;204;62;68
+*.pl                     38;2;81;154;186
+*.pm                     38;2;81;154;186
+*.t                      38;2;81;154;186
+*.pod                    38;2;81;154;186
+*.lua                    38;2;81;154;186
+*.php                    38;2;160;116;196
+*.js                     38;2;203;203;65
+*.mjs                    38;2;203;203;65
+*.cjs                    38;2;203;203;65
+*.ts                     38;2;81;154;186
+*.mts                    38;2;81;154;186
+*.cts                    38;2;81;154;186
+*.jsx                    38;2;81;154;186
+*.tsx                    38;2;81;154;186
+*.java                   38;2;204;62;68
+*.kt                     38;2;160;116;196
+*.kts                    38;2;160;116;196
+*.groovy                 38;2;81;154;186
+*.gradle                 38;2;81;154;186
+*.scala                  38;2;204;62;68
+*.swift                  38;2;227;121;51
+*.dart                   38;2;81;154;186
+*.hs                     38;2;160;116;196
+*.lhs                    38;2;160;116;196
+*.ml                   λ  38;2;227;121;51
+*.mli                  λ  38;2;227;121;51
+*.fs                     38;2;81;154;186
+*.fsi                    38;2;81;154;186
+*.fsx                    38;2;81;154;186
+*.lisp                   38;2;149;157;165
+*.el                     38;2;149;157;165
+*.scm                    38;2;149;157;165
+*.ss                     38;2;149;157;165
+*.clj                    38;2;141;193;73
+*.cljc                   38;2;141;193;73
+*.cljs                   38;2;81;154;186
+*.edn                    38;2;81;154;186
+*.erl                    38;2;204;62;68
+*.hrl                    38;2;204;62;68
+*.ex                     38;2;160;116;196
+*.exs                    38;2;160;116;196
+*.eex                    38;2;160;116;196
+*.leex                   38;2;160;116;196
+*.heex                   38;2;160;116;196
+*.elm                    38;2;81;154;186
+*.r                    󰟔  38;2;81;154;186
+*.jl                     38;2;160;116;196
+*.m                      38;2;227;121;51
+*.f                    󱈚  38;2;160;116;196
+*.f90                  󱈚  38;2;160;116;196
+*.tcl                    38;2;149;157;165
+*.vala                   38;2;160;116;196
+*.vapi                   38;2;160;116;196
+*.gd                     38;2;81;154;186
+*.sol                  󰡪  38;2;81;154;186
+*.nix                    38;2;81;154;186
+*.vim                    38;2;141;193;73
+*.vader                  38;2;141;193;73
+*.html                   38;2;227;121;51
+*.htm                    38;2;227;121;51
+*.xhtml                  38;2;227;121;51
+*.ejs                    38;2;227;121;51
+*.haml                   38;2;227;121;51
+*.slim                   38;2;227;121;51
+*.css                    38;2;160;116;196
+*.less                   38;2;160;116;196
+*.sass                   38;2;204;62;68
+*.scss                   38;2;204;62;68
+*.styl                   38;2;141;193;73
+*.coffee                 38;2;203;203;65
+*.twig                   38;2;141;193;73
+*.mustache               38;2;227;121;51
+*.hbs                    38;2;227;121;51
+*.vue                    38;2;141;193;73
+*.svelte                 38;2;227;121;51
+*.graphql                38;2;160;116;196
+*.cmake                  38;2;81;154;186
+*.qml                    38;2;149;157;165
+*.ui                     38;2;149;157;165
+*.glsl                   38;2;149;157;165
+*.frag                   38;2;149;157;165
+*.vert                   38;2;149;157;165
+*.m4                     38;2;149;157;165
+*.ac                     38;2;149;157;165
+*.am                     38;2;149;157;165
+*.in                     38;2;149;157;165
+*.inc                    38;2;149;157;165
+*.proto                  38;2;149;157;165
+*.diff                   38;2;227;121;51
+*.patch                  38;2;227;121;51
+*.sln                    38;2;160;116;196
