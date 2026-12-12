@@ -4,6 +4,6 @@ f=https://raw.githubusercontent.com/yokoffing/Betterfox/refs/heads/main/user.js
 ff=$XDG_CONFIG_HOME/mozilla/firefox
 pd=$ff/`sed -n '/Default=.*\.default-release/ s/.*=//p' $ff/profiles.ini`
 
+b=`curl -fsL $f` || exit
 rm -f $pd/prefs.js
-
-{ curl -fsL $f; cat $XDG_CONFIG_HOME/firefox/custom.js; } >$pd/user.js
+{ printf '%s\n' "$b"; cat $XDG_CONFIG_HOME/firefox/custom.js; } >$pd/user.js

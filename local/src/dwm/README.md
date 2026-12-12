@@ -6,7 +6,7 @@ and key bindings are in `config.h`; `man ./dwm.1` lists the window management ke
 ## Patches
 
 - [scratchpads](https://dwm.suckless.org/patches/scratchpads/): a floating terminal
-  (<kbd>super+shift+enter</kbd>) and calculator (<kbd>super+'</kbd>) that toggle in and out of view.
+  (<kbd>super+shift+enter</kbd>) and calculator (<kbd>super+'</kbd> or the Calculator key) that toggle in and out of view.
 - [swallow](https://dwm.suckless.org/patches/swallow/): a graphical program started from
   a terminal takes the terminal's place until it exits.
 - [vanitygaps](https://dwm.suckless.org/patches/vanitygaps/), cut down to the tile layout.

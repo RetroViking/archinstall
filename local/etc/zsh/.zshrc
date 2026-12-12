@@ -8,13 +8,11 @@ setopt interactive_comments
 # History in cache directory:
 HISTSIZE=10000000
 SAVEHIST=10000000
-HISTFILE="${XDG_CACHE_HOME}/zsh/history"
+HISTFILE="${XDG_STATE_HOME}/zsh/history"
 setopt inc_append_history
 
-# Load aliases and shortcuts if existent.
-test -f $XDG_CONFIG_HOME/shell/shortcutrc && . $XDG_CONFIG_HOME/shell/shortcutrc
-test -f $XDG_CONFIG_HOME/shell/aliasrc && . $XDG_CONFIG_HOME/shell/aliasrc
-test -f $XDG_CONFIG_HOME/shell/zshnameddirrc && . $XDG_CONFIG_HOME/shell/zshnameddirrc
+# Load aliases and shortcuts:
+for f in shortcutrc aliasrc zshnameddirrc; do . $XDG_CONFIG_HOME/shell/$f; done; unset f
 
 # Basic auto/tab complete:
 autoload -U compinit
@@ -54,7 +52,7 @@ lfcd () {
 }
 bindkey -s '^o' '^ulfcd\n'
 
-bindkey -s '^a' '^ubc -lq\n'
+bindkey -s '^a' '^ubc\n'
 
 bindkey -s '^f' '^ucd "$(dirname "$(fzf)")"\n'
 

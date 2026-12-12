@@ -188,7 +188,7 @@ static const Key keys[] = {
 	{ 0,                            XF86XK_AudioMedia,        spawn,          RUN(TERMINAL, "-e", "ncmpcpp") },
 	{ 0,                            XF86XK_AudioMicMute,      spawn,          RUN("pactl", "set-source-mute", "@DEFAULT_SOURCE@", "toggle") },
 	{ 0,                            XK_KP_Add,                spawn,          SHCMD("xdotool key ctrl+c && transadd `xclip -o`") },
-	{ 0,                            XF86XK_Calculator,        spawn,          RUN(TERMINAL, "-e", "bc", "-l") },
+	{ 0,                            XF86XK_Calculator,        togglescratch,  {.ui = 1} },
 	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },
 	{ 0,                            XF86XK_DOS,               spawn,          RUN(TERMINAL) },
 	{ 0,                            XF86XK_TaskPane,          spawn,          RUN(TERMINAL, "-e", "htop") },

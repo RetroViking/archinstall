@@ -28,6 +28,15 @@ Licensed under the [GPLv3](LICENSE).
 	- Directory bookmarks in `~/local/etc/shell/bm-dirs`
 - System files (sysctl, udev rules, pacman hooks, keyd...) sit in `root/` at the
   path they get under `/`, where `archinstall` copies them.
+- Two prebuilt binaries:
+	- `root/usr/bin/jsh`, the Heirloom Bourne shell (Gunnar Ritter, 2009). `np`
+	  needs a real Bourne shell (it pipes with `^`), so dwm runs it with
+	  `jsh -c np`. It links only libc.
+	- `local/etc/mpv/scripts/ytrangefix/http-ytproxy`, a proxy (built from Rust;
+	  the source isn't kept here) that mpv starts for YouTube streams so they are
+	  fetched in 10 MB ranges, to avoid YouTube's throttling. `archinstall` makes
+	  its certificate. It links OpenSSL 3, so it stops working when OpenSSL's
+	  library version changes.
 
 ## Usage
 

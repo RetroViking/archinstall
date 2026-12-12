@@ -5,13 +5,7 @@ require 'mp.options'
 options = {}
 options.MoveToFolder = false
 
-if package.config:sub(1,1) == "/" then
-   options.DeletedFilesPath = utils.join_path(os.getenv("HOME"), "delete_file")
-   ops = "unix"
-else
-   options.DeletedFilesPath = utils.join_path(os.getenv("USERPROFILE"), "delete_file")
-   ops = "win"
-end
+options.DeletedFilesPath = utils.join_path(os.getenv("HOME"), "delete_file")
 
 read_options(options)
 
@@ -91,8 +85,7 @@ end
 function showList()
    local delString = "Delete Marks:\n"
    for _,v in pairs(del_list) do
-      local dFile = v:gsub("/","\\")
-      delString = delString..dFile:match("\\*([^\\]*)$").."; "
+      delString = delString..v:match("[^/]*$").."; "
    end
    if delString:find(";") then
       mp.osd_message(delString)

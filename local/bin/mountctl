@@ -48,7 +48,7 @@ test "$list"
 chosen=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
 
 askmp() {
-	mountpoint=`find /mnt $HOME -maxdepth 1 -type d -empty 2>/dev/null | dmenu -i -p 'Mount this device where?'`
+	mountpoint=`find /mnt $HOME -maxdepth 1 -type d -empty -print 2>/dev/null | dmenu -i -p 'Mount this device where?'`
 	test "$mountpoint"
 	if [ ! -d "$mountpoint" ]; then
 		a=`printf 'No\nYes' | dmenu -i -p "$mountpoint does not exist. Create it?"`

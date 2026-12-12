@@ -34,17 +34,14 @@ hi winbar cterm=NONE gui=NONE
 	let g:airline_symbols.maxlinenr = 'M '
 	let g:airline_symbols.whitespace = '!'
 
-" Check file in shellcheck:
-	map <leader>s :!clear && shellcheck -x %<CR>
-
 " Ensure files are read as what I want:
 	let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
 	map <leader>v :VimwikiIndex<CR>
 	let g:vimwiki_list = [{'path': stdpath('data') . '/vimwiki', 'syntax': 'markdown', 'ext': '.md'}]
 	let g:vimwiki_folding='list'
 
-" When shortcut files are updated, renew bash and ranger configs with new material:
+" When the bookmark files are saved, regenerate the zsh and lf shortcuts:
 	autocmd BufWritePost bm-files,bm-dirs !shortcuts
-" Run xrdb whenever Xdefaults or Xresources are updated.
-	autocmd BufRead,BufNewFile Xresources,Xdefaults,xresources,xdefaults set filetype=xdefaults
-	autocmd BufWritePost Xresources,Xdefaults,xresources,xdefaults !xrdb %
+" Run xrdb whenever xresources is saved:
+	autocmd BufRead,BufNewFile xresources set filetype=xdefaults
+	autocmd BufWritePost xresources !xrdb %

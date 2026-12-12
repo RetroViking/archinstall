@@ -6,7 +6,7 @@ paccache -rvk0
 echo Detecting more unneeded packages...
 [ "`pacman -Qdtq`" ] && echo Orphaned packages found
 
-case `pacman -Qqd | pacman -Rsu --print -` in
+case `pacman -Qqd | LC_ALL=C pacman -Rsu --print -` in
 *'there is nothing'*)
 	;;
 *)

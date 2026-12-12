@@ -163,8 +163,8 @@ Defaults editor=/usr/bin/nvim' >/etc/sudoers.d/wheel
 sed -i 's/^#Color$/Color\nILoveCandy/' /etc/pacman.conf
 sed -i "s/-j2/-j`nproc`/;/^#MAKEFLAGS/s/^#//;/^OPTIONS=/s/ debug/ !debug/" /etc/makepkg.conf
 
-: built by hand as yay is not there yet. The libinput driver
-: builds against xorg-server-git, so keep the order
+: built by hand as yay is not there yet. xorg-server-git is for TearFree,
+: which no X release has. The libinput driver builds against it, so keep the order
 for pkg in yay-bin xorg-server-git xf86-input-libinput-git; do
 	pacman -Qq "$pkg" >/dev/null 2>&1 && continue
 	echo "Building $pkg from the AUR..."
@@ -177,7 +177,6 @@ pacman -Qq yay-bin >/dev/null 2>&1 || { echo "Failed to install yay." 1>&2; exit
 
 echo "Installing pacman packages..."
 pacman -S --needed --noconfirm - <<\PACMAN_PKGS >/dev/null || exit 1
-7zip
 arandr
 aria2
 bc
@@ -210,6 +209,7 @@ libnotify
 libva-intel-driver
 maim
 man-db
+mediainfo
 mesa
 mpc
 mpd
@@ -228,7 +228,6 @@ pacman-contrib
 pipewire-pulse
 poppler
 pulsemixer
-python-qdarkstyle
 s-nail
 tesseract
 tesseract-data-eng
@@ -237,8 +236,6 @@ ttf-dejavu
 ttf-nerd-fonts-symbols
 ueberzugpp
 unclutter
-unrar
-unzip
 vulkan-intel
 wireplumber
 woff2-font-awesome
@@ -252,7 +249,6 @@ yt-dlp
 zathura
 zathura-djvu
 zathura-pdf-mupdf
-zip
 PACMAN_PKGS
 
 echo "Installing yay packages..."
@@ -296,7 +292,7 @@ EndSection' >/etc/X11/xorg.conf.d/40-libinput.conf
 echo "e  $DOTS/var/cache/lf/ - - - 7d
 e  $DOTS/var/cache/ueberzugpp/ - - - 7d" >/etc/tmpfiles.d/cleanup-previews.conf
 
-sudo -u "$name" mkdir -p "$DOTS/var/cache/zsh" "$DOTS/var/cache/mpd/playlists"
+sudo -u "$name" mkdir -p "$DOTS/var/cache/zsh" "$DOTS/var/state/zsh" "$DOTS/share/mpd/playlists"
 
 ln -sfT dash /usr/bin/sh
 

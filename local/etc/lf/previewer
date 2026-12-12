@@ -40,7 +40,7 @@ case `file -Lb --mime-type -- "$1"` in
 	image/*) draw "$1" ;;
 	text/troff) COLUMNS=$((w - 2)) man "$1" | pad; exit ;;
 	text/*|*/xml|application/*json) pad <"$1"; exit ;;
-	audio/*|application/octet-stream) command -v mediainfo >/dev/null && mediainfo "$1" | pad && exit ;;
+	audio/*|application/octet-stream) mediainfo "$1" | pad && exit ;;
 	video/*) c; thumb ffmpegthumbnailer -i "$1" -o "$CACHE.jpg" -s 0 ;;
 	*/pdf) c; thumb pdftoppm -f 1 -singlefile -jpeg "$1" "$CACHE" ;;
 	application/*zip*|application/*tar|application/x-xz|application/x-7z-compressed|application/*rar*) bsdtar -tf "$1" | pad; exit

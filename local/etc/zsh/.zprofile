@@ -6,7 +6,7 @@ EDITOR=nvim
 TERMINAL=st
 BROWSER=firefox
 
-test -f "$XDG_CONFIG_HOME/user-dirs.dirs" && . "$XDG_CONFIG_HOME/user-dirs.dirs"
+. "$XDG_CONFIG_HOME/user-dirs.dirs"
 
 : Clean-up:
 XINITRC=$XDG_CONFIG_HOME/x11/xinitrc
@@ -38,7 +38,7 @@ MOZ_USE_XINPUT2=1			# Mozilla smooth scrolling/touchpads.
 _JAVA_AWT_WM_NONREPARENTING=1		# Fix for Java applications in dwm
 #wmname LG3D				# Older fix (pacman -S wmname) if Java windows stay blank
 
-shortcuts >/dev/null 2>&1
+shortcuts 2>/dev/null
 
 : Hardware acceleration
 MOZ_DISABLE_RDD_SANDBOX=1
