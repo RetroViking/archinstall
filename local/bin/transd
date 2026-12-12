@@ -14,5 +14,6 @@ while sleep 120 && kill -0 $p
 do	h=`curl -s $u | grep -o 'X-Transmission-Session-Id: [^<]*'`
 	t=`rpc get '{"fields":["id","percentDone","status"]}' |
 	jq -c '{ids: [.arguments.torrents[] | select(.status == 4 and .percentDone >= .98).id]}'`
-	test "$t" = '{"ids":[]}' || { rpc stop "$t"; sleep 1; rpc start-now "$t"; }
+	: only if it lists ids: a stop that names no torrent stops them all
+	case $t in '{"ids":['[0-9]*) rpc stop "$t"; sleep 1; rpc start-now "$t"; esac
 done >/dev/null 2>&1 &

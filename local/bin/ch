@@ -10,7 +10,10 @@ vol)
 		# ch.vol holds the volume last shown, so a step up at 100% changes nothing.
 		# If it was lowered elsewhere since, the step is made below, once the volume is read.
 		read p 2>/dev/null <$XDG_RUNTIME_DIR/ch.vol
-		test $3$p = +100 && s=$2 || flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $3$2% || exit
+		case $3$p in
+		+100)	s=$2 ;;
+		*)	flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $3$2% || exit
+		esac
 	esac
 
 	# Notify one at a time, in order. A run skips this if another is already waiting to, as that one reads a newer volume.

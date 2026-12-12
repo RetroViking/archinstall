@@ -1,10 +1,20 @@
 #! /bin/sh
 : move or copy the files named on stdin, one a line, to a directory picked in
 : dmenu from the bookmarks in bm-dirs. Usage: sendto mv or sendto cp
-test $1 = mv && set mv Move moved || set cp Copy copied
-dest=`sed 's/[ 	]*#.*//; /^$/d; s/^[^ 	]*[ 	]*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p $2`
-test -z "$dest" && exit; dest=`eval echo \"$dest\"`; test ! -d "$dest" && notify-send "$dest is not a directory" && exit
+case $1 in
+mv)	prompt=Move past=moved ;;
+cp)	prompt=Copy past=copied ;;
+*)	echo usage: sendto mv or sendto cp 1>&2
+	exit 1
+esac
+dest=`sed 's/[ 	]*#.*//; /^$/d; s/^[^ 	]*[ 	]*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p $prompt`
+test "$dest" || exit 0
+dest=`eval echo \"$dest\"`
+if [ ! -d "$dest" ]; then
+	notify-send "$dest is not a directory"
+	exit 1
+fi
 IFS='
 '
 set -f
-safe $1 `cat` "$dest" && notify-send Done "File(s) $3 to $dest"
+safe $1 `cat` "$dest" && notify-send Done "File(s) $past to $dest"
