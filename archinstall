@@ -184,7 +184,6 @@ bluetui
 bluez
 bluez-utils
 brightnessctl
-chafa
 deno
 dosfstools
 dunst
@@ -206,6 +205,7 @@ intel-ucode
 jq
 keyd
 lf
+libheif
 libnotify
 libva-intel-driver
 maim

@@ -27,18 +27,23 @@ key bindings are in `config.h`; `man ./st.1` lists the shortcuts.
   characters, and st draws each one by itself.
 - [alpha](https://st.suckless.org/patches/alpha/): background opacity, changed with
   <kbd>alt+s/a</kbd>. Only visible with a compositor such as `picom`.
-- Sixel images, written for this st (`tsixel` in `st.c`, `xsixel` in `x.c`): `chafa picture.jpg`
-  prints the picture, and lf's previews are sixels. An image is stored in the cells it covers,
-  so it scrolls, clears and gets overwritten like text. Left out: images that don't start
-  with their size (of the usual encoders, only netpbm's `ppmtosixel`) and HLS colors.
+- Sixel images, written for this st (`tsixel` in `st.c`, `xsixel` in `x.c`). An image is
+  stored in the cells it covers, so it scrolls, clears and gets overwritten like text. Left
+  out: images that don't start with their size (of the usual encoders, only netpbm's
+  `ppmtosixel`) and HLS colors.
+- `st-sixel picture.jpg 80 24` prints a picture as sixels, shrunk to fit 80x24 cells; lf's
+  previews use it. The usual encoders choose 256 colors for the whole picture, which looks
+  grainy; this one has no such limit, but needs a terminal that, like st, draws with a color
+  as soon as it is set.
 - The window class is `St` (instance `st`), which dwm's rules match.
 
 The 16 colors are st's defaults (the xterm palette).
 
 ## Installation
 
-Needs the X11, Xft and fontconfig headers; the scripts need `dmenu`, `xclip` and
-`xdg-open`. To see an image, use a program that encodes sixels, like `chafa`.
+Needs the X11, Xft, fontconfig and Imlib2 headers; the scripts need `dmenu`, `xclip` and
+`xdg-open`. Imlib2 reads WebP, AVIF, JPEG XL and SVG files if `libwebp`, `libheif`, `libjxl`
+and `librsvg` are installed.
 
 ```sh
 make

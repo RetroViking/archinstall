@@ -9,12 +9,8 @@ w=$2 h=$3
 # lf closes the pipe after a screenful, so the loop never reads further.
 pad() { while IFS= read -r l || test "$l"; do printf '  %s\n' "$l"; done; }
 
-# Exits if chafa can show the file, else goes on to the next command. Probing the terminal
-# would eat lf's keys, and without --polite lf shows chafa's cursor escape as a line of text.
-# Half the default dithering leaves less grain.
-draw() {
-	chafa -f sixel --view-size ${w}x$h --dither-intensity .5 --animate off --probe off --polite on "$1" && exit
-}
+# Exits if st-sixel can show the file, else goes on to the next command.
+draw() { st-sixel "$1" $w $h && exit; }
 
 case $1 in
 	*.jpg|*.jpeg|*.png|*.avif|*.webp|*.gif|\
