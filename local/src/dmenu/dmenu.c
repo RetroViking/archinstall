@@ -816,6 +816,7 @@ setup(void)
 
 	/* create menu window */
 	swa.override_redirect = True;
+	swa.background_pixel = scheme[SchemeNorm][ColBg].pixel;
 	swa.border_pixel = 0;
 	swa.colormap = cmap;
 	swa.event_mask = ExposureMask | KeyPressMask | VisibilityChangeMask | ButtonPressMask;
@@ -832,6 +833,8 @@ setup(void)
 	                XNClientWindow, win, XNFocusWindow, win, NULL)) == NULL)
 		die("XCreateIC failed: could not obtain input context");
 
+	drw_resize(drw, mw, mh);
+	drawmenu();
 	XMapRaised(dpy, win);
 	if (embed) {
 		XReparentWindow(dpy, win, parentwin, x, y);
@@ -843,8 +846,6 @@ setup(void)
 		}
 		grabfocus();
 	}
-	drw_resize(drw, mw, mh);
-	drawmenu();
 }
 
 static void

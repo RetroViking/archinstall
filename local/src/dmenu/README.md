@@ -8,6 +8,7 @@
   and clicking the input field clears it.
 - [alpha](https://tools.suckless.org/dmenu/patches/alpha/): background opacity, set with
   `alpha` in `config.h`. It is set to opaque; other values need a compositor.
+  Fixed here: the window flashed in a random color before the menu was drawn.
 
 The other fonts in `config.h` show emoji (Noto Color Emoji) and Font Awesome icons. `drw.c` has
 the same baseline and fallback-font fixes as dwm's.

@@ -1379,6 +1379,7 @@ xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x
 	FcPattern *fcpattern, *fontpattern;
 	FcFontSet *fcsets[] = { NULL };
 	FcCharSet *fccharset;
+	FcBool color;
 	int i, f, numspecs = 0;
 
 	for (i = 0, xp = winx, yp = winy + font->ascent; i < len; ++i) {
@@ -1429,9 +1430,13 @@ xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x
 		/* Fallback on font cache, search the font cache for match. */
 		for (f = 0; f < frclen; f++) {
 			glyphidx = XftCharIndex(xw.dpy, frc[f].font, rune);
-			/* Everything correct. */
-			if (glyphidx && frc[f].flags == frcflags)
-				break;
+			if (glyphidx && frc[f].flags == frcflags) {
+				color = 0;
+				FcPatternGetBool(frc[f].font->pattern, FC_COLOR, 0, &color);
+				/* a color font is only right for one cell if it was loaded for this rune */
+				if (!color || mode & ATTR_WIDE || frc[f].unicodep == rune)
+					break;
+			}
 			/* We got a default font for a not found glyph. */
 			if (!glyphidx && frc[f].flags == frcflags
 					&& frc[f].unicodep == rune) {
