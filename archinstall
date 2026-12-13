@@ -232,7 +232,6 @@ pulsemixer
 s-nail
 tesseract
 tesseract-data-eng
-transmission-cli
 ttf-dejavu
 ttf-nerd-fonts-symbols
 unclutter
@@ -268,8 +267,11 @@ echo "Installing suckless programs..."
 for prog in dmenu dwm st; do
 	make -C "$repodir/$prog" install >/dev/null 2>&1
 done
-echo "Building simple-mtpfs..."
-sudo -u "$name" makepkg -D "$repodir/simple-mtpfs" --noconfirm -si >/dev/null 2>&1
+: patched builds, see their PKGBUILDs
+for pkg in simple-mtpfs transmission; do
+	echo "Building $pkg..."
+	sudo -u "$name" makepkg -D "$repodir/$pkg" --noconfirm -si >/dev/null 2>&1
+done
 
 echo "Installing neovim plugins..."
 mkdir -p "$config/nvim/autoload"

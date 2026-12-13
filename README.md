@@ -67,6 +67,16 @@ last build when upstream hasn't changed). Once upstream merges the patch
 ([PR #101](https://github.com/phatina/simple-mtpfs/pull/101)), the build
 notices and carries on.
 
+[transmission](local/src/transmission) is built from Transmission's release
+with a patch on top, so a torrent no longer sits at 99.9% while slow peers
+hold its last blocks. `archinstall` builds it, and pacman never updates it:
+when `pacman -Si transmission-cli` shows a newer version than
+`pacman -Q transmission-cli-patched`, set that version as `pkgver` in its
+PKGBUILD, replace the tarball's checksum (`updpkgsums`), and run `makepkg -si`
+there. Once a release includes upstream's fix
+([PR #9103](https://github.com/transmission/transmission/pull/9103)), delete
+the directory and install `transmission-cli` instead.
+
 If the internet dies, typically after heavy downloading, run `netdiag` before
 rebooting. It saves the network state to `~/local/var/state/netdiag-<time>.txt`,
 then tries fixes cheaper than a reboot (Wi-Fi off and on, reloading the ath9k

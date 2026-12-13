@@ -1,19 +1,4 @@
 #! /bin/sh
-: Since 4.1.0, a slow peer can hold the last blocks of a torrent for half an hour, issue 8935.
-: Restarting the torrent drops its requests. Drop the loop once a release has PR 9103.
-: The stop lands at the next tick of the daemon, every 500 ms, and a start before it does nothing.
-: start-now, as start would put the torrent at the back of the queue.
-
 transmission-daemon || exit
-p=`pidof -s transmission-daemon`
 : status reads transmission only when signaled, so tell it when the daemon exits
-waitpid $p && pkill -12 status &
-u=http://127.0.0.1:9091/transmission/rpc
-rpc() { curl -sH "$h" -d "{\"method\":\"torrent-$1\",\"arguments\":$2}" $u; }
-while sleep 120 && kill -0 $p
-do	h=`curl -s $u | grep -o 'X-Transmission-Session-Id: [^<]*'`
-	t=`rpc get '{"fields":["id","percentDone","status"]}' |
-	jq -c '{ids: [.arguments.torrents[] | select(.status == 4 and .percentDone >= .98).id]}'`
-	: only if it lists ids: a stop that names no torrent stops them all
-	case $t in '{"ids":['[0-9]*) rpc stop "$t"; sleep 1; rpc start-now "$t"; esac
-done >/dev/null 2>&1 &
+waitpid `pidof -s transmission-daemon` && pkill -12 status &
