@@ -33,9 +33,9 @@ key bindings are in `config.h`; `man ./st.1` lists the shortcuts.
   `ppmtosixel`) and HLS colors.
 - `st-sixel picture.jpg 80 24` prints a picture as sixels, shrunk to fit 80x24 cells; lf's
   previews use it. The usual encoders choose 256 colors for the whole picture, which looks
-  grainy; this one has no such limit, and no color is more than 3 steps (of 255) off. But it
-  needs a terminal that, like st, has 1024 color registers and draws with a color as soon as
-  it is set.
+  grainy; this one has no such limit, no color is more than 3 steps (of 255) off, and it only
+  dithers where the picture isn't flat. But it needs a terminal that, like st, has 1024 color
+  registers and draws with a color as soon as it is set.
 - The window class is `St` (instance `st`), which dwm's rules match.
 
 The 16 colors are st's defaults (the xterm palette).

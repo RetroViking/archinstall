@@ -26,6 +26,22 @@ percent(uint32_t c, int t)
 }
 
 /*
+ * Whether the pixels 3 away from x, y in all eight directions, if any, have its
+ * color: it is then in a flat area, not in a gentle gradient's run of a color.
+ */
+static int
+flat(uint32_t *data, int w, int h, int x, int y)
+{
+	int i, j;
+
+	for (i = x - 3; i <= x + 3; i += 3)
+		for (j = y - 3; j <= y + 3; j += 3)
+			if (i >= 0 && j >= 0 && i < w && j < h && data[j * w + i] != data[y * w + x])
+				return 0;
+	return 1;
+}
+
+/*
  * st-sixel file cols rows: print a picture as sixels, shrunk to fit the cells.
  *
  * Sixels come in bands six pixels high, drawn in passes from left to right. The
@@ -65,12 +81,14 @@ main(int argc, char *argv[])
 		/*
 		 * The band column by column, 0 where there is nothing (left) to draw.
 		 * 63 and 109 (the quasi-random sequence R2) vary the rounding without
-		 * a visible pattern.
+		 * a visible pattern. In flat areas that would only add grain, so their
+		 * colors are rounded to the nearest.
 		 */
 		for (left = i = 0; i < w * 6; i++) {
 			x = i / 6;
 			y = top + i % 6;
-			band[i] = y < h ? percent(data[y * w + x], (x * 63 + y * 109) % 255) : 0;
+			band[i] = y < h ? percent(data[y * w + x], flat(data, w, h, x, y) ?
+					127 : (x * 63 + y * 109) % 255) : 0;
 			left += band[i] > 0;
 		}
 		for (; left; putchar('$'))
