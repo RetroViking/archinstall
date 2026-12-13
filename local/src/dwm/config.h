@@ -118,7 +118,7 @@ static const Key keys[] = {
 	{ MODKEY,                       XK_q,                     killclient,     {0} },
 	{ MODKEY,                       XK_x,                     spawn,          RUN("dl", "-i") },
 	{ MODKEY,                       XK_w,                     spawn,          RUN(BROWSER) },
-	{ MODKEY|ShiftMask,             XK_w,                     spawn,          RUN(TERMINAL, "-e", "sudo", "nmtui") },
+	{ MODKEY|ShiftMask,             XK_w,                     spawn,          RUN(TERMINAL, "-e", "doas", "nmtui") },
 	{ MODKEY,                       XK_r,                     spawn,          RUN(TERMINAL, "-e", "lf") },
 	{ MODKEY|ShiftMask,             XK_r,                     spawn,          RUN(TERMINAL, "-e", "htop") },
 	{ MODKEY,                       XK_p,                     spawn,          RUN("mpc", "toggle") },

@@ -7,7 +7,7 @@ alias adb='HOME=$XDG_DATA_HOME/android adb'
 for command in \
 	mount umount pacman su shutdown poweroff reboot
 do
-	alias $command="sudo $command"
+	alias $command="doas $command"
 done; unset command
 
 se(){ c=`find $DOTS/bin -type f -print | fzf -d / --with-nth -1`; test $c && $EDITOR $c ;}
@@ -18,12 +18,10 @@ mcd() { mkdir -p "$1" && cd "$1"; }
 alias \
 	cp='cp -iv' \
 	cp1='safe cp' \
-	mv='mv -iv' \
 	mv1='safe mv' \
-	rm='rm -vI' \
 	bc='bc -ql' \
 	rsync='rsync -vrPlu' \
-	mkd='mkdir -pv' \
+	mkd='mkdir -p' \
 	y='yt-dlp "`xclip -o`"' \
 	t=tsp \
 	ffmpeg='ffmpeg -hide_banner' \
@@ -31,13 +29,11 @@ alias \
 	aa='ani-cli -c'
 
 alias \
-	ls='ls -hN --color=auto --group-directories-first' \
-	grep='grep --color=auto' \
-	diff='diff --color=auto' \
+	ls='ls -h' \
 	ip='ip -color=auto'
 
 alias \
-	ka=killall \
+	ka='pkill -x' \
 	trem=transmission-remote \
 	e='$EDITOR' \
 	v='$EDITOR' \

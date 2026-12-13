@@ -3,9 +3,9 @@
 file=${1:-$XDG_DATA_HOME/fortunes}
 test ! -s "$file" && exit 1
 
-fortune=`shuf -n 1 "$file" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'`
+fortune=`awk 'BEGIN { srand() } rand() * NR < 1 { l = $0 } END { print l }' "$file" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'`
 guid=`date +%s`-$$
-pubdate=`date -R`
+pubdate=`LC_ALL=C date '+%a, %d %b %Y %T %z'`
 
 cat <<EOF
 <?xml version="1.0" encoding="UTF-8"?>

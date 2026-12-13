@@ -45,4 +45,4 @@ shortcuts 2>/dev/null
 MOZ_DISABLE_RDD_SANDBOX=1
 
 : Start Xorg after login
-test -z "$DISPLAY" -a "$XDG_VTNR" -eq 1 && exec startx >/dev/null 2>&1
+test -z "$DISPLAY" -a "`tty`" = /dev/tty1 && exec startx >/dev/null 2>&1

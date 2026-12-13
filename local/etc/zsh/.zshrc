@@ -2,7 +2,7 @@
 
 PS1='%B%F{magenta}%~%f%b %% '
 setopt autocd		# Automatically cd into typed directory.
-stty stop undef		# Disable ctrl-s to freeze terminal.
+setopt noflowcontrol	# Ctrl-S no longer freezes the terminal.
 setopt interactive_comments
 
 # History in cache directory:
@@ -66,4 +66,4 @@ bindkey -M vicmd '^e' edit-command-line
 bindkey -M visual '^[[P' vi-delete
 
 # Load syntax highlighting; should be last.
-source /usr/share/zsh/plugins/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh 2>/dev/null
+. $XDG_DATA_HOME/zsh/fast-syntax-highlighting/fast-syntax-highlighting.plugin.zsh

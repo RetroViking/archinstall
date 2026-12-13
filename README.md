@@ -55,6 +55,10 @@ upstream's latest (dwm shown; clean working tree needed):
 git subtree pull --prefix=local/src/dwm https://git.suckless.org/dwm master --squash
 ```
 
+zsh's syntax highlighting, in `local/share/zsh/fast-syntax-highlighting/`, is
+a subtree too, without patches, updated the same way from
+https://github.com/zdharma-continuum/fast-syntax-highlighting.
+
 Git merges upstream's changes into the patched code; fix any conflicts, then
 rebuild and test. A conflict on a deleted file like `config.def.h` means upstream
 changed it: port what matters into `config.h`, then `git rm` the file.

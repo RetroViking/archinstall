@@ -14,7 +14,7 @@ esac
 test "$f" &&
 case `file -iL "$f"` in
 *image/*)	ln -sf "$f" "$b" ;;
-*inode/dir*)	ln -sf "`find "$f" -iregex '.*\(jpe?g\|png\)$' -type f -print0 | shuf -z -n 1`" "$b" ;;
+*inode/dir*)	ln -sf "`find "$f" -type f | grep -iE '\.(jpe?g|png)$' | awk 'BEGIN { srand() } rand() * NR < 1 { f = $0 } END { print f }'`" "$b" ;;
 *)		notify-send Error 'Not a valid image or directory'
 		exit 1
 esac

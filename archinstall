@@ -252,7 +252,7 @@ PACMAN_PKGS
 
 echo "Installing yay packages..."
 sudo -u "$name" yay -S --needed --noconfirm >/dev/null 2>&1 \
-	dma htop-vim task-spooler zsh-fast-syntax-highlighting-git
+	dma htop-vim task-spooler
 
 ### DOTFILES ###
 
@@ -298,7 +298,6 @@ sudo -u "$name" mkdir -p "$DOTS/var/cache/zsh" "$DOTS/var/state/zsh" "$DOTS/shar
 ln -sfT dash /usr/bin/sh
 
 cp -r "$dir/root/." /
-chown "$name":wheel /usr/local/bin/tordone
 sed -i "s/NAME/$name/g" /etc/keyd/default.conf
 systemctl enable keyd
 

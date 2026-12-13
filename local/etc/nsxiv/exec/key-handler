@@ -2,7 +2,7 @@
 
 escape() { printf "'%s' " "`printf '%s' "$1" | sed -e "s/'/'\\\\''/g"`"; }
 rotate() {
-	tr '\n' '\0' | xargs -0 realpath | sort -u | while IFS= read -r f
+	while IFS= read -r f; do readlink -f "$f"; done | sort -u | while IFS= read -r f
 	do	case `file -bi "$f"` in
 		image/jpeg*)	jpegtran -rotate $1 -copy all -outfile "$f" "$f" ;;
 		*)	mogrify -rotate $1 "$f"
@@ -14,8 +14,9 @@ case $1 in
 w) read -r file; setbg "$file" & ;;
 s) while read -r file; do xclip -sel c -target image/png "$file"; done && notify-send Done 'Image(s) copied to clipboard' ;;
 d) test "`printf 'Yes\nNo\n' | dmenu -i -p 'Delete selection?'`" = Yes && while read -r file; do rm -f "$file"; done && notify-send Done 'Image(s) deleted' ;;
-y) xclip -in -filter | while read -r file; do escape "`realpath "$file"`"; done | xclip -in -selection clipboard && notify-send Copied Filename\(s\) ;;
-g) tr '\n' '\0' | xargs -0 gimp & ;;
+y) xclip -in -filter | while read -r file; do escape "`readlink -f "$file"`"; done | xclip -in -selection clipboard && notify-send Copied Filename\(s\) ;;
+g) IFS='
+'; set -f; gimp `cat` & ;;
 l) rotate 270 ;;
 r) rotate  90 ;;
 f) rotate 180 ;;

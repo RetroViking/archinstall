@@ -97,10 +97,7 @@ while :; do
 	m=$(( (a-f)*100/a ))
 	read rc </sys/class/thermal/thermal_zone0/temp &&
 	cpu=$((rc/1000))°C
-	read a f <<-!
-	`stat -f -c '%b %a' /`
-	!
-	disk=$(( (a-f)*100/a ))
+	disk=`df | awk '$6 == "/" { print int(($2 - $4) * 100 / $2) }'`
 	read bs <$BS
 	case $bs in
 	Full)	b='' ;;

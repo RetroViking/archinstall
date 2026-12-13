@@ -13,22 +13,28 @@ set previewer ~/local/etc/lf/previewer
 cmd open &{{
 	l=/tmp/lfopen$$
 	trap 'rm -f $l' 0
-	: put the files of one kind next to f in l, in order, and print where f is
-	: in it, listing f even when the pattern misses its extension or f is a link
+	: put the files of one kind next to f in l, in natural order (ep2 before
+	: ep10: the sort key pads every number to 20 digits), and print where f is
+	: in it, listing f even when the pattern misses its extension
 	list() {
-		find "${f%/*}" -maxdepth 1 \( -type f -iregex ".*\($1\)$" -o -samefile "$f" \) -print |
-		sort -V | tee $l | grep -nxF "$f" | cut -d: -f1
+		for g in "${f%/*}"/* "${f%/*}"/.[!.]*; do test -f "$g" && printf '%s\n' "$g"; done |
+		awk -v f="$f" -v e="($1)\$" 'tolower($0) ~ e || $0 == f { k = ""; s = $0
+			while (match(s, /[0-9]+/)) {
+				k = k substr(s, 1, RSTART - 1) substr("00000000000000000000" substr(s, RSTART, RLENGTH), RLENGTH + 1)
+				s = substr(s, RSTART + RLENGTH)
+			}
+			print k s "\t" $0 }' | LC_ALL=C sort | cut -f2 | tee $l | grep -nxF "$f" | cut -d: -f1
 	}
 	case `file --mime-type -Lb "$f"` in
 	text/*|application/json|inode/x-empty|application/x-subrip)
 		lf -remote "send $id \$$EDITOR \$fx";;
 	image/gif|video/*|audio/*)
-		i=`list 'mkv\|mp[34]\|avi\|webm\|wmv\|m4[ab]\|flac\|opus\|gif'`
+		i=`list 'mkv|mp[34]|avi|webm|wmv|m4[ab]|flac|opus|gif'`
 		setsid -f mpv --terminal=no --playlist=- --playlist-start=$((i - 1)) >/dev/null 2>&1 <$l;;
 	image/vnd.djvu)
 		for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done;;
 	image/*)
-		i=`list 'jpe?g\|bmp\|png\|webp\|avif'`
+		i=`list 'jpe?g|bmp|png|webp|avif'`
 		setsid -f nsxiv -afiq -n $i <$l;;
 	*)
 		for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done
@@ -44,7 +50,7 @@ cmd extract %{{
 
 cmd zip ${{
 	set -f
-	bsdtar -a -cf "${1:-archive_`date '+%Y%m%d_%H%M%S'`}".zip `basename -a $fx`
+	bsdtar -a -cf "${1:-archive_`date '+%Y%m%d_%H%M%S'`}".zip `printf '%s\n' $fx | sed 's|.*/||'`
 	lf -remote "send $id unselect"
 }}
 
@@ -53,7 +59,7 @@ cmd bulk-rename ${{
 	new=`mktemp`
 	trap 'rm -- "$old" "$new"' 0
 	if [ -n "$fs" ]
-	then	fs="`basename -a -- $fs`"
+	then	fs=`printf '%s\n' $fs | sed 's|.*/||'`
 	else	fs="`ls`"
 	fi
 	printf '%s\n' "$fs" > "$old"

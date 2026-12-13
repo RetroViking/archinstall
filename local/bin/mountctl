@@ -25,7 +25,7 @@ case $1 in
 	: the path starts at the first slash, however many bytes the icon takes
 	target=/${chosen#*/}
 	target=${target%% (*}
-	sudo umount -l "$target"
+	doas umount -l "$target"
 	exec notify-send "Device unmounted" "$chosen has been unmounted" ;;
 ?*)	echo 'usage: mountctl [-u]' 1>&2
 	exit 1
@@ -50,29 +50,31 @@ test "$list"
 chosen=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
 
 askmp() {
-	mountpoint=`find /mnt $HOME -maxdepth 1 -type d -empty -print 2>/dev/null | dmenu -i -p 'Mount this device where?'`
+	mountpoint=`for d in /mnt /mnt/* /mnt/.[!.]* $HOME/* $HOME/.[!.]*
+		do	test -d "$d" && test -z "\`ls -A "$d" 2>/dev/null\`" && echo "$d"
+		done | dmenu -i -p 'Mount this device where?'`
 	test "$mountpoint"
 	if [ ! -d "$mountpoint" ]; then
 		a=`printf 'No\nYes' | dmenu -i -p "$mountpoint does not exist. Create it?"`
-		case $a in Yes) mkdir -p "$mountpoint" || sudo mkdir -p "$mountpoint"; esac
+		case $a in Yes) mkdir -p "$mountpoint" || doas mkdir -p "$mountpoint"; esac
 	fi
 }
 
 case $chosen in
 💾*)	device=${chosen#💾}
 	device=${device%% (*}
-	sudo mount "$device" && exec notify-send "💾 Device Mounted" "$device mounted"
+	doas mount "$device" && exec notify-send "💾 Device Mounted" "$device mounted"
 	askmp
 	case `lsblk -no FSTYPE "$device"` in
-		vfat) sudo mount -t vfat "$device" "$mountpoint" -o rw,umask=0000 ;;
-		exfat|ntfs*) sudo mount "$device" "$mountpoint" -o uid=`id -u`,gid=`id -g` ;;
-		*) sudo mount "$device" "$mountpoint"
+		vfat) doas mount -t vfat "$device" "$mountpoint" -o rw,umask=0000 ;;
+		exfat|ntfs*) doas mount "$device" "$mountpoint" -o uid=`id -u`,gid=`id -g` ;;
+		*) doas mount "$device" "$mountpoint"
 	esac
 	notify-send "💾 Device Mounted" "$device mounted to $mountpoint"
 	;;
 📱*)	mtpnum=${chosen#📱}
 	mtpnum=${mtpnum%%:*}
-	mountdroid() { sudo simple-mtpfs -o allow_other -o fsname="simple-mtpfs-$mtpnum" --device "$mtpnum" "$mountpoint"; }
+	mountdroid() { doas simple-mtpfs -o allow_other -o fsname="simple-mtpfs-$mtpnum" --device "$mtpnum" "$mountpoint"; }
 	notify-send '❗ Note' 'Remember to allow file access on your Android now.'
 	askmp
 	mountdroid || { sleep 5; mountdroid; }
