@@ -301,10 +301,12 @@ cp -r "$dir/root/." /
 sed -i "s/NAME/$name/g" /etc/keyd/default.conf
 systemctl enable keyd
 
-# Configure Emby
-media=/srv/media
+# Configure Emby. What you serve is in your home, which emby's user may pass through but not list
+media=/usr/$name/srv/media
 groupadd -f media
 usermod -aG media "$name"
+chmod 711 /usr/$name
+install -d -o "$name" -g wheel /usr/$name/srv
 install -d -g media -m 2775 $media $media/movies $media/tv $media/torrents
 mkdir -p /etc/systemd/system/emby-server.service.d
 echo "[Service]
