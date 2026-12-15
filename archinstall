@@ -215,6 +215,7 @@ mesa
 mpc
 mpd
 mpv
+mupdf
 ncmpcpp
 neovim
 newsboat
@@ -247,7 +248,6 @@ xwallpaper
 yt-dlp
 zathura
 zathura-djvu
-zathura-pdf-mupdf
 PACMAN_PKGS
 
 echo "Installing yay packages..."
