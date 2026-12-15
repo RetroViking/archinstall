@@ -165,7 +165,6 @@ static const Key keys[] = {
 
 	{ MODKEY|ShiftMask,             XK_e,                     spawn,          RUN("menu", "transmission") },
 	{ MODKEY|ShiftMask,             XK_q,                     spawn,          RUN("menu", "shutdown") },
-	{ MODKEY|ShiftMask,             XK_x,                     spawn,          RUN("menu", "emby") },
 	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("mountctl") },
 	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mountctl", "-u") },
 	{ MODKEY|ShiftMask,             XK_c,                     spawn,          RUN("menu", "bt") },

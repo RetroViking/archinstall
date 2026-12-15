@@ -188,7 +188,6 @@ deno
 dosfstools
 dunst
 ed
-emby-server
 exfat-utils
 ffmpeg
 ffmpegthumbnailer
@@ -301,18 +300,9 @@ cp -r "$dir/root/." /
 sed -i "s/NAME/$name/g" /etc/keyd/default.conf
 systemctl enable keyd
 
-# Configure Emby. What you serve is in your home, which emby's user may pass through but not list
+# What you serve is in your home: the media, which transmission downloads into
 media=/usr/$name/srv/media
-groupadd -f media
-usermod -aG media "$name"
-chmod 711 /usr/$name
-install -d -o "$name" -g wheel /usr/$name/srv
-install -d -g media -m 2775 $media $media/movies $media/tv $media/torrents
-mkdir -p /etc/systemd/system/emby-server.service.d
-echo "[Service]
-SupplementaryGroups=media
-ReadWritePaths=$media
-UMask=0002" >/etc/systemd/system/emby-server.service.d/write-permissions.conf
+install -d -o "$name" -g wheel /usr/$name/srv $media $media/movies $media/tv $media/torrents
 
 # Fix yt-dlp throttling
 (cd "$config/mpv/scripts/ytrangefix" && sudo -u "$name" openssl req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 3650 -passout pass:"third-wheel" -subj "/C=US/ST=private/L=province/O=city/CN=hostname.example.com" >/dev/null 2>&1)
