@@ -206,7 +206,6 @@ lf
 libheif
 libnotify
 libva-intel-driver
-maim
 man-db
 mediainfo
 mesa
@@ -229,6 +228,7 @@ pipewire-pulse
 poppler
 pulsemixer
 s-nail
+scrot
 tesseract
 tesseract-data-eng
 ttf-dejavu
