@@ -1,0 +1,2 @@
+# ch sets the brightness: your group may write it
+ACTION=="add", SUBSYSTEM=="backlight", RUN+="/usr/bin/chgrp wheel /sys%p/brightness", RUN+="/usr/bin/chmod g+w /sys%p/brightness"
