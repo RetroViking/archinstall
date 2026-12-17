@@ -178,7 +178,6 @@ pacman -Qq yay-bin >/dev/null 2>&1 || { echo "Failed to install yay." 1>&2; exit
 echo "Installing pacman packages..."
 pacman -S --needed --noconfirm - <<\PACMAN_PKGS >/dev/null || exit 1
 arandr
-aria2
 bc
 bluetui
 bluez
